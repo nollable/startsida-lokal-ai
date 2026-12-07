@@ -68,7 +68,14 @@ function renderLinks(groups) {
       const listItem = document.createElement('li')
       const link = document.createElement('a')
       link.href = item.url
-      link.textContent = item.name
+      
+      // Create HTML with icon and text
+      if (item.icon) {
+        link.innerHTML = `<i class="${item.icon}"></i> ${item.name}`;
+      } else {
+        link.textContent = item.name;
+      }
+      
       listItem.appendChild(link)
       list.appendChild(listItem)
     })

@@ -103,6 +103,9 @@ body {
   text-decoration: none;
   transition: all 0.2s ease;
   font-size: 0.9rem; /* Gör texten lite mer kompakt för knapps-look */
+  display: flex;
+  align-items: center;
+  gap: 8px; /* Luft mellan ikon och text */
 }
 
 .group a:hover {
