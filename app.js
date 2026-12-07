@@ -38,6 +38,16 @@ function setupSearch() {
   });
 }
 
+// Handle keyboard shortcuts
+document.addEventListener('keydown', function(event) {
+  // Check if the key is "/" and we're not already focused on an input or textarea
+  if (event.key === '/' && 
+      !(document.activeElement.tagName === 'INPUT' || document.activeElement.tagName === 'TEXTAREA')) {
+    event.preventDefault();
+    document.getElementById('search').focus();
+  }
+});
+
 function renderLinks(groups) {
   const linksContainer = document.getElementById('links')
 
