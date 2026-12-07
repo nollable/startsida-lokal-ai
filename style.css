@@ -74,30 +74,16 @@ body {
 }
 
 #links {
-  display: flex;
-  flex-direction: column;
-  max-width: 1100px;
-  margin: 0 auto;
-  padding: var(--gap);
-  gap: 40px;
+  max-width: 1000px;
+  margin: 24px auto 48px;
+  padding: 0 var(--gap);
 }
 
-.group {
-  /* Remove card styling */
-}
-
-.group h2 {
-  font-size: 0.9rem;
-  color: var(--muted);
-  text-transform: uppercase;
-  letter-spacing: 1px;
-  margin: 0 0 16px 0;
-}
-
+/* Speed dial: ett rutnät med fem kolumner */
 .tiles {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
-  gap: 24px;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 28px 24px;
 }
 
 .tile {
@@ -106,44 +92,75 @@ body {
   align-items: center;
   text-decoration: none;
   color: var(--text);
+  min-width: 0;
 }
 
 .tile-logo {
-  aspect-ratio: 16/9;
   width: 100%;
-  border-radius: 8px;
+  aspect-ratio: 16 / 9;
+  border-radius: 6px;
   background-color: var(--surface);
   display: flex;
   align-items: center;
   justify-content: center;
   overflow: hidden;
-  transition: transform 0.15s ease, outline-color 0.15s ease;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+  transition:
+    transform 0.15s ease,
+    box-shadow 0.15s ease;
 }
 
 .tile-logo img {
-  max-width: 60%;
-  max-height: 60%;
+  width: 55%;
+  height: 55%;
   object-fit: contain;
 }
 
 .tile-name {
-  font-size: 0.85rem;
+  font-size: 0.8rem;
+  color: var(--muted);
   margin-top: 8px;
+  width: 100%;
+  text-align: center;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  width: 100%;
-  text-align: center;
+  transition: color 0.15s ease;
 }
 
 .tile:hover .tile-logo {
-  transform: translateY(-3px);
-  outline: 2px solid var(--accent);
-  outline-offset: 2px;
+  transform: scale(1.05);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.5);
 }
 
-@media (max-width: 600px) {
+.tile:hover .tile-name {
+  color: var(--text);
+}
+
+.tile:focus-visible {
+  outline: none;
+}
+
+.tile:focus-visible .tile-logo {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+@media (max-width: 900px) {
   .tiles {
-    grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
+
+@media (max-width: 700px) {
+  .tiles {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+@media (max-width: 480px) {
+  .tiles {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 20px 16px;
   }
 }
