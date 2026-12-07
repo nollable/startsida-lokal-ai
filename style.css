@@ -41,6 +41,18 @@ body {
   font-size: 1.2rem;
 }
 
+.search-wrapper {
+  text-align: center;
+  padding: var(--gap);
+}
+
+#search-form {
+  display: inline-block;
+  width: 100%;
+  max-width: 600px;
+  margin: 0 auto;
+}
+
 #search {
   width: 100%;
   max-width: 600px;
@@ -81,13 +93,28 @@ body {
 }
 
 .group a {
+  display: block; /* Gör hela ytan klickbar, inte bara texten */
+  padding: 10px 15px; /* Ger knappen "kropp" och luft */
+  margin-bottom: 8px; /* Skapar avstånd mellan knapparna */
+  background-color: rgba(255, 255, 255, 0.05); /* En subtil bakgrundsfärg */
+  border: 1px solid rgba(255, 255, 255, 0.1); /* En tunn kant */
+  border-radius: 6px; /* Rundar hörnen */
   color: var(--text);
   text-decoration: none;
-  transition: color 0.2s;
+  transition: all 0.2s ease;
+  font-size: 0.9rem; /* Gör texten lite mer kompakt för knapps-look */
 }
 
 .group a:hover {
-  color: var(--accent);
+  background-color: var(--accent); /* Blå färg när man håller musen över */
+  color: #000; /* Svart text för kontrast mot blått */
+  transform: translateY(-2px); /* En liten animation så den "lyfter" */
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+}
+
+.group a:active {
+  transform: translateY(0); /* Återgår till originalposition när man klickar */
+  background-color: var(--muted);
 }
 
 @media (max-width: 600px) {

@@ -11,15 +11,21 @@
       <div id="clock"></div>
       <div id="date"></div>
     </header>
-    <form id="search-form">
-      <input
-        id="search"
-        type="search"
-        placeholder="Sök..."
-        autocomplete="off"
-      />
-    </form>
+
+    <div class="search-wrapper">
+      <form id="search-form">
+        <input
+          id="search"
+          type="search"
+          placeholder="Sök..."
+          autocomplete="off"
+        />
+        <input type="submit" style="display: none" />
+      </form>
+    </div>
+
     <main id="links"></main>
+
     <script src="links.js"></script>
     <script src="app.js"></script>
   </body>
