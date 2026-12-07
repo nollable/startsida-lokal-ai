@@ -60,29 +60,61 @@ function renderLinks(groups) {
     const heading = document.createElement('h2')
     heading.textContent = group.group
 
-    // Create ul element
-    const list = document.createElement('ul')
+    // Create tiles container
+    const tilesContainer = document.createElement('div')
+    tilesContainer.className = 'tiles'
 
-    // Add each item to the list
+    // Add each item to the tiles
     group.items.forEach(item => {
-      const listItem = document.createElement('li')
       const link = document.createElement('a')
       link.href = item.url
+      link.className = 'tile'
       
-      // Create HTML with icon and text
-      if (item.icon) {
-        link.innerHTML = `<i class="${item.icon}"></i> ${item.name}`;
+      // Create tile-logo div
+      const tileLogo = document.createElement('div')
+      tileLogo.className = 'tile-logo'
+      
+      // Create img element
+      const img = document.createElement('img')
+      img.alt = item.name
+      
+      // Set image source
+      if (item.logo) {
+        img.src = item.logo;
       } else {
-        link.textContent = item.name;
+        img.src = 'logo/default.svg';
       }
       
-      listItem.appendChild(link)
-      list.appendChild(listItem)
+      // Handle image loading errors
+      img.onerror = function() {
+        this.src = 'logo/default.svg';
+        this.onerror = null;
+      };
+      
+      // Set background color if specified
+      if (item.bg) {
+        tileLogo.style.backgroundColor = item.bg;
+      }
+      
+      // Append img to tile-logo
+      tileLogo.appendChild(img);
+      
+      // Create tile-name span
+      const tileName = document.createElement('span')
+      tileName.className = 'tile-name'
+      tileName.textContent = item.name
+      
+      // Assemble the tile
+      link.appendChild(tileLogo)
+      link.appendChild(tileName)
+      
+      // Add tile to tiles container
+      tilesContainer.appendChild(link)
     })
 
     // Assemble the section
     section.appendChild(heading)
-    section.appendChild(list)
+    section.appendChild(tilesContainer)
 
     // Add section to links container
     linksContainer.appendChild(section)
