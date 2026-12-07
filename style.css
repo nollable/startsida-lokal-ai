@@ -51,6 +51,7 @@ body {
   border-radius: var(--radius);
   padding: var(--gap);
   box-sizing: border-box;
+  display: block;
 }
 
 #search:focus {
