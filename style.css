@@ -1,0 +1,11 @@
+:root {
+  --bg: #111418;
+  --surface: #1b2027;
+  --text: #e6e9ee;
+  --muted: #8a93a0;
+  --accent: #6cb6ff;
+  --radius: 10px;
+  --gap: 16px;
+}
+
+/* TODO(loop) T04: layout och stil enligt SPEC.md */
