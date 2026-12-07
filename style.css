@@ -57,3 +57,40 @@ body {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
 }
+
+#links {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: var(--gap);
+  max-width: 1000px;
+  margin: 0 auto;
+  padding: var(--gap);
+}
+
+.group {
+  background-color: var(--surface);
+  border-radius: var(--radius);
+  padding: var(--gap);
+}
+
+.group ul {
+  list-style-type: none;
+  padding: 0;
+  margin: 0;
+}
+
+.group a {
+  color: var(--text);
+  text-decoration: none;
+  transition: color 0.2s;
+}
+
+.group a:hover {
+  color: var(--accent);
+}
+
+@media (max-width: 600px) {
+  #links {
+    grid-template-columns: 1fr;
+  }
+}
