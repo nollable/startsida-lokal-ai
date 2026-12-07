@@ -1,0 +1,127 @@
+:root {
+  --bg: #111418;
+  --surface: #1b2027;
+  --text: #e6e9ee;
+  --muted: #8a93a0;
+  --accent: #6cb6ff;
+  --radius: 10px;
+  --gap: 16px;
+}
+
+body {
+  background-color: var(--bg);
+  color: var(--text);
+  font-family:
+    system-ui,
+    -apple-system,
+    BlinkMacSystemFont,
+    'Segoe UI',
+    Roboto,
+    Oxygen,
+    Ubuntu,
+    Cantarell,
+    'Open Sans',
+    'Helvetica Neue',
+    sans-serif;
+  margin: 0;
+}
+
+#clock-area {
+  text-align: center;
+  padding: var(--gap);
+}
+
+#clock {
+  font-size: 3rem;
+  font-weight: bold;
+}
+
+#date {
+  color: var(--muted);
+  font-size: 1.2rem;
+}
+
+.search-wrapper {
+  text-align: center;
+  padding: var(--gap);
+}
+
+#search-form {
+  display: inline-block;
+  width: 100%;
+  max-width: 600px;
+  margin: 0 auto;
+}
+
+#search {
+  width: 100%;
+  max-width: 600px;
+  margin: 0 auto;
+  background-color: var(--surface);
+  color: var(--text);
+  border: none;
+  border-radius: var(--radius);
+  padding: var(--gap);
+  box-sizing: border-box;
+  display: block;
+}
+
+#search:focus {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+#links {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: var(--gap);
+  max-width: 1000px;
+  margin: 0 auto;
+  padding: var(--gap);
+}
+
+.group {
+  background-color: var(--surface);
+  border-radius: var(--radius);
+  padding: var(--gap);
+}
+
+.group ul {
+  list-style-type: none;
+  padding: 0;
+  margin: 0;
+}
+
+.group a {
+  display: block; /* Gör hela ytan klickbar, inte bara texten */
+  padding: 10px 15px; /* Ger knappen "kropp" och luft */
+  margin-bottom: 8px; /* Skapar avstånd mellan knapparna */
+  background-color: rgba(255, 255, 255, 0.05); /* En subtil bakgrundsfärg */
+  border: 1px solid rgba(255, 255, 255, 0.1); /* En tunn kant */
+  border-radius: 6px; /* Rundar hörnen */
+  color: var(--text);
+  text-decoration: none;
+  transition: all 0.2s ease;
+  font-size: 0.9rem; /* Gör texten lite mer kompakt för knapps-look */
+  display: flex;
+  align-items: center;
+  gap: 8px; /* Luft mellan ikon och text */
+}
+
+.group a:hover {
+  background-color: var(--accent); /* Blå färg när man håller musen över */
+  color: #000; /* Svart text för kontrast mot blått */
+  transform: translateY(-2px); /* En liten animation så den "lyfter" */
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+}
+
+.group a:active {
+  transform: translateY(0); /* Återgår till originalposition när man klickar */
+  background-color: var(--muted);
+}
+
+@media (max-width: 600px) {
+  #links {
+    grid-template-columns: 1fr;
+  }
+}
