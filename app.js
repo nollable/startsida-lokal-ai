@@ -51,20 +51,12 @@ document.addEventListener('keydown', function(event) {
 function renderLinks(groups) {
   const linksContainer = document.getElementById('links')
 
+  // Create a single tiles container for all links
+  const tilesContainer = document.createElement('div')
+  tilesContainer.className = 'tiles'
+
+  // Add all items from all groups to the single grid
   groups.forEach(group => {
-    // Create section element
-    const section = document.createElement('section')
-    section.className = 'group'
-
-    // Create h2 element for group name
-    const heading = document.createElement('h2')
-    heading.textContent = group.group
-
-    // Create tiles container
-    const tilesContainer = document.createElement('div')
-    tilesContainer.className = 'tiles'
-
-    // Add each item to the tiles
     group.items.forEach(item => {
       const link = document.createElement('a')
       link.href = item.url
@@ -111,14 +103,10 @@ function renderLinks(groups) {
       // Add tile to tiles container
       tilesContainer.appendChild(link)
     })
-
-    // Assemble the section
-    section.appendChild(heading)
-    section.appendChild(tilesContainer)
-
-    // Add section to links container
-    linksContainer.appendChild(section)
   })
+
+  // Add tiles container directly to links container
+  linksContainer.appendChild(tilesContainer)
 }
 
 // Call the function with the global LINKS variable
