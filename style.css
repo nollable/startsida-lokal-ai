@@ -79,10 +79,10 @@ body {
   padding: 0 var(--gap);
 }
 
-/* Speed dial: ett rutnät med fem kolumner */
+/* Speed dial: ett rutnät med responsiva kolumner */
 .tiles {
   display: grid;
-  grid-template-columns: repeat(5, 1fr);
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
   gap: 28px 24px;
 }
 
@@ -148,19 +148,19 @@ body {
 
 @media (max-width: 900px) {
   .tiles {
-    grid-template-columns: repeat(4, 1fr);
+    grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
   }
 }
 
 @media (max-width: 700px) {
   .tiles {
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
   }
 }
 
 @media (max-width: 480px) {
   .tiles {
-    grid-template-columns: repeat(2, 1fr);
+    grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
     gap: 20px 16px;
   }
 }
