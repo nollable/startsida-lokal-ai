@@ -1,3 +1,23 @@
+function updateClock() {
+  const now = new Date();
+  
+  // Update clock (HH:MM)
+  const clockElement = document.getElementById('clock');
+  clockElement.textContent = now.toLocaleTimeString('sv-SE', { 
+    hour: '2-digit', 
+    minute: '2-digit',
+    second: '2-digit'
+  });
+  
+  // Update date (weekday, day, month)
+  const dateElement = document.getElementById('date');
+  dateElement.textContent = now.toLocaleDateString('sv-SE', { 
+    weekday: 'long',
+    day: 'numeric',
+    month: 'long'
+  });
+}
+
 function renderLinks(groups) {
   const linksContainer = document.getElementById('links');
 
@@ -34,3 +54,7 @@ function renderLinks(groups) {
 
 // Call the function with the global LINKS variable
 renderLinks(LINKS);
+
+// Update clock immediately and then every second
+updateClock();
+setInterval(updateClock, 1000);
