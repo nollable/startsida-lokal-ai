@@ -18,6 +18,26 @@ function updateClock() {
   })
 }
 
+function setupSearch() {
+  const searchForm = document.getElementById('search-form');
+  const searchInput = document.getElementById('search');
+  
+  // Set focus on search input when page loads
+  searchInput.focus();
+  
+  // Handle form submission
+  searchForm.addEventListener('submit', function(event) {
+    event.preventDefault(); // Stop default behavior
+    
+    const searchText = searchInput.value.trim();
+    
+    if (searchText !== '') {
+      // Navigate to DuckDuckGo search
+      window.location.href = "https://duckduckgo.com/?q=" + encodeURIComponent(searchText);
+    }
+  });
+}
+
 function renderLinks(groups) {
   const linksContainer = document.getElementById('links')
 
@@ -57,4 +77,7 @@ renderLinks(LINKS)
 
 // Update clock immediately and then every second
 updateClock()
-setInterval(updateClock, 1000)
+setInterval(updateClock, 1000);
+
+// Setup search functionality
+setupSearch();
