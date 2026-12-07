@@ -79,6 +79,7 @@ body {
   max-width: 1100px;
   margin: 0 auto;
   padding: var(--gap);
+  gap: 40px;
 }
 
 .group {
@@ -116,6 +117,7 @@ body {
   align-items: center;
   justify-content: center;
   overflow: hidden;
+  transition: transform 0.15s ease, outline-color 0.15s ease;
 }
 
 .tile-logo img {
