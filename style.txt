@@ -1,11 +1,12 @@
 :root {
   --bg: #111418;
-  --surface: #1b2027;
+  --surface: rgba(27, 32, 39, 0.8); /* Gjorde ytan lite genomskinlig */
   --text: #e6e9ee;
   --muted: #8a93a0;
   --accent: #6cb6ff;
-  --radius: 10px;
+  --radius: 16px; /* Lite rundare för modern känsla */
   --gap: 16px;
+  --glass-border: rgba(255, 255, 255, 0.05);
 }
 
 body {
@@ -24,104 +25,292 @@ body {
     'Helvetica Neue',
     sans-serif;
   margin: 0;
+  min-height: 100vh;
+  background: radial-gradient(ellipse at top, #1f2530 0%, var(--bg) 70%) fixed;
+  overflow-x: hidden; /* Förhindrar scroll på sidorna */
 }
 
 #clock-area {
   text-align: center;
-  padding: var(--gap);
+  padding: 40px var(--gap);
 }
 
 #clock {
-  font-size: 3rem;
+  font-size: clamp(2.5rem, 10vw, 5rem); /* Responsiv textstorlek */
   font-weight: bold;
+  letter-spacing: -2px;
 }
 
 #date {
   color: var(--muted);
-  font-size: 1.2rem;
+  font-size: clamp(1rem, 4vw, 1.5rem);
 }
 
 .search-wrapper {
   text-align: center;
-  padding: var(--gap);
+  padding: 20px var(--gap);
 }
 
 #search-form {
   display: inline-block;
   width: 100%;
   max-width: 600px;
-  margin: 0 auto;
 }
 
 #search {
   width: 100%;
-  max-width: 600px;
-  margin: 0 auto;
   background-color: var(--surface);
   color: var(--text);
-  border: none;
+  border: 1px solid var(--glass-border);
   border-radius: var(--radius);
-  padding: var(--gap);
+  padding: 16px 24px;
   box-sizing: border-box;
-  display: block;
+  font-size: 1.1rem;
+  transition: all 0.3s ease;
 }
 
 #search:focus {
-  outline: 2px solid var(--accent);
-  outline-offset: 2px;
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 15px rgba(108, 182, 255, 0.3);
 }
 
+/* DEN KRITISKA ÄNDRINGEN FÖR RESPONSIVITET */
 #links {
+  width: 92%; /* Följer sidorna istället för fast max-width */
+  max-width: 1400px; /* Men begränsas för att inte bli för utsträckt på gigantiska skärmar */
+  margin: 20px auto;
+  padding: 0 var(--gap);
+  box-sizing: border-box;
+}
+
+/* Speed dial: Rutnätet */
+.tiles {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-  gap: var(--gap);
-  max-width: 1000px;
-  margin: 0 auto;
-  padding: var(--gap);
+  /* Använder auto-fill för att behålla rutornas storlek när andra döljs */
+  grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+  gap: 24px;
+  padding: 20px 0;
 }
 
-.group {
-  background-color: var(--surface);
-  border-radius: var(--radius);
-  padding: var(--gap);
-}
-
-.group ul {
-  list-style-type: none;
-  padding: 0;
-  margin: 0;
-}
-
-.group a {
-  display: block; /* Gör hela ytan klickbar, inte bara texten */
-  padding: 10px 15px; /* Ger knappen "kropp" och luft */
-  margin-bottom: 8px; /* Skapar avstånd mellan knapparna */
-  background-color: rgba(255, 255, 255, 0.05); /* En subtil bakgrundsfärg */
-  border: 1px solid rgba(255, 255, 255, 0.1); /* En tunn kant */
-  border-radius: 6px; /* Rundar hörnen */
-  color: var(--text);
+.tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
   text-decoration: none;
-  transition: all 0.2s ease;
-  font-size: 0.9rem; /* Gör texten lite mer kompakt för knapps-look */
+  color: var(--text);
+  transition: transform 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+.tile-logo {
+  width: 100%;
+  aspect-ratio: 1 / 1; /* Square format känns mer som "Speed Dial" */
+  border-radius: var(--radius);
+  background-color: var(--surface);
+  border: 1px solid var(--glass-border);
   display: flex;
   align-items: center;
-  gap: 8px; /* Luft mellan ikon och text */
+  justify-content: center;
+  overflow: hidden;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+  backdrop-filter: blur(10px); /* Glassmorphism effekt */
+  transition: all 0.3s ease;
 }
 
-.group a:hover {
-  background-color: var(--accent); /* Blå färg när man håller musen över */
-  color: #000; /* Svart text för kontrast mot blått */
-  transform: translateY(-2px); /* En liten animation så den "lyfter" */
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+.tile-logo img {
+  width: 60%;
+  height: 60%;
+  object-fit: contain;
+  filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.5));
 }
 
-.group a:active {
-  transform: translateY(0); /* Återgår till originalposition när man klickar */
-  background-color: var(--muted);
+.tile-name {
+  font-size: 0.85rem;
+  color: var(--muted);
+  margin-top: 12px;
+  text-align: center;
+  font-weight: 500;
+  transition: color 0.3s ease;
 }
 
+#no-results {
+  text-align: center;
+  padding: 40px;
+  color: var(--muted);
+  font-size: 1.2rem;
+}
+
+/* Hover-effekter */
+.tile:hover .tile-logo {
+  transform: translateY(-5px);
+  border-color: var(--accent);
+  box-shadow: 0 8px 24px rgba(108, 182, 255, 0.2);
+}
+
+.tile:hover .tile-name {
+  color: var(--text);
+}
+
+/* Klick-effekt (Active) */
+.tile:active .tile-logo {
+  transform: translateY(0) scale(0.95);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.6);
+}
+
+/* Fokus-tillgänglighet */
+.tile:focus-visible .tile-logo {
+  outline: 3px solid var(--accent);
+  outline-offset: 4px;
+}
+
+/* Mobilanpassningar */
 @media (max-width: 600px) {
   #links {
-    grid-template-columns: 1fr;
+    width: 95%; /* Maxa ut bredden på mobil */
+    padding: 0 10px;
   }
+
+  .tiles {
+    grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+    gap: 16px;
+  }
+
+  .tile-name {
+    font-size: 0.75rem;
+  }
+}
+
+#weather {
+  position: fixed;
+  top: 20px;
+  right: 20px;
+  background: var(--surface);
+  backdrop-filter: blur(15px);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius);
+  padding: 16px 20px; /* Lite mer padding inuti */
+
+  /* Ökade bredden så att texten får plats */
+  max-width: 280px;
+
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+  z-index: 1000;
+  will-change: transform, opacity;
+}
+
+.weather-location {
+  font-size: 1rem; /* Större */
+  font-weight: 700;
+  color: var(--accent);
+  margin-bottom: -2px;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  opacity: 1;
+}
+
+.weather-now {
+  font-size: 3rem; /* Betydligt större huvudtemperatur */
+  font-weight: 900;
+  line-height: 1;
+  margin-bottom: 4px;
+}
+
+.weather-desc {
+  color: var(--muted);
+  font-size: 1rem; /* Större */
+  margin-bottom: 12px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.weather-hours {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px; /* Mer luft mellan kolumnerna */
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid var(--glass-border);
+  align-items: center;
+}
+
+/* Varje cell i prognosrutan */
+.weather-hour {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.9rem; /* Grundstorlek uppe */
+  line-height: 1.1;
+}
+
+/* Tiden (längst upp i cellen) */
+.w-time {
+  font-size: 0.75rem;
+  color: var(--muted);
+  opacity: 0.8;
+}
+
+/* Temperaturen (mitten av cellen) */
+.w-temp {
+  font-weight: bold;
+  color: var(--text);
+  font-size: 1.1rem;
+  margin: 2px 0;
+}
+
+/* Procenten (längst ner i cellen) */
+.w-precip {
+  font-size: 0.75rem;
+  color: var(--muted);
+  opacity: 0.7;
+}
+
+.weather-days {
+  margin-top: 12px;
+  border-top: 1px solid var(--glass-border);
+  padding-top: 8px;
+}
+
+.weather-day {
+  display: grid;
+  grid-template-columns: 40px 1fr auto;
+  align-items: center;
+  font-size: 0.85rem;
+}
+
+.weather-day .w-temp {
+  font-size: 0.85rem;
+  text-align: right;
+  font-weight: 600;
+}
+
+.weather-day .w-symbol {
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+.weather-source {
+  color: var(--muted);
+  font-size: 0.75rem;
+  margin-top: 10px;
+  text-align: right;
+  opacity: 0.6;
+}
+
+/* Animationer */
+@keyframes slideInRight {
+  0% {
+    opacity: 0;
+    transform: translateX(30px) scale(0.95);
+  }
+  100% {
+    opacity: 1;
+    transform: translateX(0) scale(1);
+  }
+}
+
+/* Klassen som triggas via JS */
+.animate-in {
+  animation: slideInRight 0.8s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
