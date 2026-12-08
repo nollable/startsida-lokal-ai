@@ -114,7 +114,7 @@ function getDailyForecast(timeSeries) {
   return days
 }
 
-function updateWeatherUI(data) {
+function updateWeatherUI(data, timestamp) {
   if (data && data.length > 0) {
     const weatherContainer = document.getElementById('weather')
     weatherContainer.textContent = ''
@@ -146,7 +146,7 @@ function updateWeatherUI(data) {
     // 4. Skapa och lägg till uppdaterad-tid
     const updatedDiv = document.createElement('div')
     updatedDiv.className = 'weather-updated'
-    updatedDiv.textContent = 'Uppdaterad: ' + new Date().toLocaleTimeString('sv-SE', {
+    updatedDiv.textContent = 'Uppdaterad: ' + new Date(timestamp).toLocaleTimeString('sv-SE', {
       hour: '2-digit',
       minute: '2-digit',
       timeZone: 'Europe/Stockholm'
@@ -163,18 +163,19 @@ function updateWeatherUI(data) {
       // Hämta nya data direkt från API:t
       fetchWeather().then(newData => {
         if (newData) {
+          const timestamp = Date.now()
           try {
             localStorage.setItem(
               CACHE_KEY,
               JSON.stringify({
-                timestamp: Date.now(),
+                timestamp: timestamp,
                 data: newData,
               })
             )
           } catch (e) {
             console.error('Ett fel uppstod vid skrivning till localStorage:', e)
           }
-          updateWeatherUI(newData)
+          updateWeatherUI(newData, timestamp)
         }
       }).catch(error => {
         console.error('Ett fel uppstod vid hämtning av väderdata:', error)
@@ -270,7 +271,7 @@ async function initWeather() {
     if (cached) {
       const { timestamp, data } = JSON.parse(cached)
       if (Date.now() - timestamp < CACHE_DURATION) {
-        updateWeatherUI(data)
+        updateWeatherUI(data, timestamp)
         return
       }
     }
@@ -291,7 +292,7 @@ async function initWeather() {
     } catch (e) {
       console.error('Ett fel uppstod vid skrivning till localStorage:', e)
     }
-    updateWeatherUI(data)
+    updateWeatherUI(data, Date.now())
   } else {
     document.getElementById('weather').textContent = 'Väder ej tillgängligt'
   }
