@@ -13,7 +13,7 @@
 ![Ollama](https://img.shields.io/badge/Ollama-lokalt-000000?logo=ollama&logoColor=white)
 ![SMHI](https://img.shields.io/badge/SMHI-Open%20Data-0069B4)
 
-[Funktioner](#funktioner) · [Så byggdes den](#så-byggdes-den) · [Lärdomar](#lärdomar) · [Kom igång](#kom-igång)
+[Funktioner](#funktioner) · [Så byggdes den](#så-byggdes-den) · [Hur det har gått](#hur-det-har-gått) · [Lärdomar](#lärdomar) · [Kom igång](#kom-igång)
 
 </div>
 
@@ -30,6 +30,7 @@ Nästan all kod är skriven av lokala AI-modeller som körs på mitt eget grafik
 - [Varför det här projektet](#varför-det-här-projektet)
 - [Funktioner](#funktioner)
 - [Så byggdes den](#så-byggdes-den)
+- [Hur det har gått](#hur-det-har-gått)
 - [Lärdomar](#lärdomar)
 - [Teknik](#teknik)
 - [Kom igång](#kom-igång)
@@ -60,9 +61,12 @@ Jag ville svara på en fråga: hur långt kommer man med lokala modeller om man 
 | Sök | Filtrerar länkrutorna medan du skriver. Enter öppnar länken om bara en ruta matchar, annars söker den på DuckDuckGo. Escape rensar |
 | Kortkommando | `/` hoppar till sökfältet |
 | Speed dial | Länkarna i `links.js` visas som rutor med logga. Saknas loggan hämtas sajtens favicon, och går ingen bild att ladda visas `logo/default.svg` |
+| Egna länkar | Plus-rutan öppnar ett formulär för namn och adress. `https://` läggs till automatiskt. Egna länkar har ett kryss för att ta bort dem |
 | Väderwidget | Plats, temperatur, väder och vind från SMHI. Klicka för att fälla ut kommande timmar och fem dagars min/max |
+| Uppdatera väder | En diskret knapp i widgetens hörn hämtar ny prognos, och widgeten visar när datan senast hämtades |
 | Cache | Väderdatan sparas i `localStorage` i 60 minuter, så SMHI inte anropas vid varje sidladdning |
 | Felhantering | Visar "Väder ej tillgängligt" om hämtningen misslyckas |
+| Ny flik | `manifest.json` gör att sidan kan laddas som webbläsartillägg och ersätta ny flik |
 
 <details>
 <summary><b>Väderwidgeten utfälld</b></summary>
@@ -81,18 +85,27 @@ Jag ville svara på en fråga: hur långt kommer man med lokala modeller om man 
 
 Allt körs på min stationära dator med ett RTX 4080. Modellerna körs i **Ollama**, och jag styr dem med **aider**, ett terminalverktyg där modellen läser och ändrar filer utifrån mina prompts och committar varje ändring.
 
-| Modell | Användes till | Varför |
+| Modell | Används till | Varför |
 |---|---|---|
-| `qwen3-coder:30b` | JavaScript och logik: hämtning, cache, datumhantering, dagsprognos | Bäst på kod och logik av det som får plats på kortet |
+| `qwen3-coder:30b` | JavaScript och logik: hämtning, cache, datumhantering, formulär | Bäst på kod och logik av det som får plats på kortet |
 | `gemma4:12b` | CSS och utseende | Snabbare, och bra på design och styling |
 
-Claude har använts minimalt: för att komma igång, formulera planer och prompts, ta fram underlaget om SMHI:s API och felsöka när modellen körde fast. Koden har modellerna skrivit.
+### Hur jag landade i qwen och gemma
+
+Det här är inte mitt första försök, och uppsättningen har vuxit fram genom att testa:
+
+1. **Ett helt projekt på en gång.** Först lät jag `qwen3-coder:30b` bygga ett Spring Boot-API i en automatisk loop, uppgift för uppgift. Det fungerade inte. Modellen skrev bra logik men föll på formen: fel filvägar, trasigt redigeringsformat och påhittad testdata. Uppgifterna var helt enkelt för stora och för många.
+2. **Claude Code mot en lokal modell.** Nästa försök var att köra Claude Code i VS Code mot Ollama. Det fungerade, men var alldeles för långsamt för att vara användbart.
+3. **aider och små steg.** aider är lättare och snabbare, och när uppgifterna blev små och tydliga började det fungera på riktigt. Det är där det här projektet byggs.
+4. **Två modeller i stället för en.** Med tiden märkte jag att qwen är stark på logik men inte på design, och att `gemma4:12b` passar bättre för utseendet. Nu får varje modell det den är bra på.
+
+Claude har använts minimalt: för att komma igång, formulera planer och prompts, ta fram underlaget om SMHI:s API och felsöka när modellen körde fast. Faviconen och en finputsning av väderwidgetens layout gjorde Claude direkt. Resten av koden har de lokala modellerna skrivit.
 
 ### Arbetssättet
 
-1. **Spec och plan.** `SPEC.md` beskriver kontraktet (id:n och klasser som inte får ändras) och `PLAN.md` delar upp jobbet i små uppgifter. Väderwidgeten har en egen plan i `docs/PLAN-weather.md`.
+1. **Spec och plan.** `SPEC.md` beskriver kontraktet (id:n och klasser som inte får ändras) och `PLAN.md` delar upp jobbet i små uppgifter. Större funktioner får en egen plan i `docs/`.
 2. **En uppgift i taget.** Varje uppgift säger vilka filer som får ändras, vad som ska göras och hur man ser att det är klart ("Klart när").
-3. **Underlag som read-only.** Modellen får `docs/smhi.md` och ett riktigt API-svar (`docs/smhi-example.json`) att läsa men inte ändra.
+3. **Rätt filer, rätt rättigheter.** Bara filerna som ska ändras läggs till med `/add`. Planen, API-underlaget och filer modellen bara behöver se läggs till med `/read-only`.
 4. **Kontrollera och backa.** Jag testar varje steg i webbläsaren. Blir det fel kör jag `/undo` och skriver om prompten i stället för att laga i efterhand.
 
 ```mermaid
@@ -107,6 +120,23 @@ flowchart LR
 
 <p align="right"><a href="#readme-top">Till toppen ↑</a></p>
 
+## Hur det har gått
+
+Över 80 commits, nästan alla gjorda av aider. De flesta stegen gick igenom på första försöket när uppgiften var liten och tydlig. Det som strulade var nästan alltid samma sorts saker:
+
+| Vad som hände | Varför | Lösningen |
+|---|---|---|
+| Ändringen hamnade aldrig i filen | Modellen svarade som om den gjort ändringen, men aider kunde inte applicera den | Kolla alltid att aider skriver "Applied edit" |
+| Tidigare steg försvann | Modellen ersatte det som fanns i stället för att bygga på | "Lägg till, ersätt inget" i varje steg |
+| Hela skriptet slutade fungera | `return` utanför en funktion gav ett syntaxfel | Felmeddelandet från konsolen in i prompten |
+| Dagsprognosen började på fel dag | Datum räknades i UTC i stället för svensk tid | Skriv fallgropen i underlaget innan steget körs |
+| Uppdatera-knappen fällde ihop widgeten | Klicket bubblade vidare till widgeten | Nämn `stopPropagation()` i prompten |
+| "kick.com" godtogs inte som adress | Fältet hade `type="url"`, så webbläsaren stoppade formuläret | Byt till `type="text"` och låt koden lägga till `https://` |
+
+Mönstret är tydligt: modellen klarar logiken, men känner inte till fallgroparna i förväg. När jag skriver ner dem i planen går det oftast rätt direkt. Funktionen för egna länkar (åtta steg, L1 till L8) byggdes nästan helt utan omtag, eftersom planen redan tog upp fallgroparna.
+
+<p align="right"><a href="#readme-top">Till toppen ↑</a></p>
+
 ## Lärdomar
 
 Det här har gjort störst skillnad för att få en lokal modell att lyckas:
@@ -114,14 +144,13 @@ Det här har gjort störst skillnad för att få en lokal modell att lyckas:
 - **Ge den riktig data.** Utan ett äkta API-svar gissar modellen, och gissar ofta på en gammal version. SMHI bytte API 2026 och modellen kände bara till det gamla.
 - **"Lägg till, ersätt inget."** Annars skriver modellen gärna över det som byggts i tidigare steg.
 - **"Ändra ENDAST..."** En uppgift om felhantering kan annars sluta med att hela utseendet görs om.
-- **Begränsa filerna.** Det modellen inte har tillgång till kan den inte ändra.
+- **Begränsa filerna.** Det modellen inte har tillgång till kan den inte ändra. Frågar aider om att lägga till en fil som inte står i uppgiften är svaret nej.
 - **Klistra in felmeddelandet.** "Det funkar inte" ger dåliga svar. Texten från konsolen ger bra.
 - **Lita inte på svaret, kolla filen.** Ibland svarar modellen som om den gjort ändringen, utan att ha gjort den.
+- **Skriv ner fallgroparna i förväg.** Tidszoner, klick som bubblar och webbläsarens egen validering är saker modellen inte tänker på själv.
 - **Små steg.** Ett steg som går att se i webbläsaren slår ett stort steg varje gång.
 - **Rätt modell till rätt jobb.** Logik och styling är olika uppgifter.
-
-> [!TIP]
-> Svåra steg, som att gruppera prognosen per dag i svensk tid, är där en tydlig beskrivning i underlaget gör mest nytta. Skriv ner fallgroparna innan modellen hittar dem.
+- **En plan per funktion.** Blandas planerna ihop kör man lätt fel uppgift.
 
 <p align="right"><a href="#readme-top">Till toppen ↑</a></p>
 
@@ -133,6 +162,7 @@ Det här har gjort störst skillnad för att få en lokal modell att lyckas:
 | Ikoner | Font Awesome 6.4.0 via cdnjs |
 | Väder | SMHI Open Data, punktprognos `snow1g` version 1 |
 | Favicons | Googles favicon-tjänst för länkar utan egen logga |
+| Lagring | `localStorage` för vädercache och egna länkar |
 | AI | Ollama med `qwen3-coder:30b` och `gemma4:12b`, styrda via aider 0.86.2 |
 
 <p align="right"><a href="#readme-top">Till toppen ↑</a></p>
@@ -147,14 +177,21 @@ git clone https://github.com/nollable/startsida-lokal-ai.git
 
 Öppna sedan `index.html` i webbläsaren, eller sätt den som startsida.
 
+**Som ny flik i Chrome eller Edge:** gå till `chrome://extensions`, slå på utvecklarläget, välj "Läs in okomprimerat tillägg" och peka på mappen. Efter ändringar i koden klickar du på uppdatera-pilen på tillägget.
+
 **Gör den till din egen:**
 
-- Länkarna ligger i `links.js`. Varje länk har `name`, `url` och valfritt `logo` och `bg`.
+- Fasta länkar ligger i `links.js`. Varje länk har `name`, `url` och valfritt `logo` och `bg`.
+- Egna länkar lägger du till direkt på sidan med plus-rutan.
+- Privata adresser (till exempel en IP i ditt hemnätverk) lägger du i `links.private.js`, som git ignorerar. Där skriver du över adressen för en länk i `links.js` efter namn, så den aldrig hamnar på GitHub.
 - Platsnamnet är `LOCATION_NAME` högst upp i `weather.js`.
 - Koordinaterna sitter i URL:en i `fetchWeather()` (`lon/18.07/lat/59.33`).
 
 > [!TIP]
 > Koordinaterna hittar du genom att högerklicka på en plats i Google Maps. SMHI:s prognos täcker ungefär Norden och Baltikum.
+
+> [!NOTE]
+> Egna länkar och vädercachen ligger i webbläsarens `localStorage`. De följer alltså inte med till en annan webbläsare, och tillägget och en vanlig flik med `index.html` har var sin lagring.
 
 <p align="right"><a href="#readme-top">Till toppen ↑</a></p>
 
@@ -165,10 +202,13 @@ flowchart TD
     HTML[index.html] --> CSS[style.css]
     HTML --> W[weather.js]
     HTML --> L[links.js]
+    HTML --> C[custom-links.js]
     HTML --> A[app.js]
     L -- LINKS --> A
+    C -- egna länkar --> A
     W -- fetch --> SMHI[(SMHI Open Data)]
     W <--> LS[(localStorage)]
+    C <--> LS
 ```
 
 ### Så laddas vädret
@@ -186,7 +226,7 @@ sequenceDiagram
     alt Cachen är yngre än 60 minuter
         rect rgba(46, 160, 67, 0.2)
         LS-->>W: sparad prognos
-        W->>W: updateWeatherUI(data)
+        W->>W: updateWeatherUI(data, timestamp)
         end
     else Ingen giltig cache
         W->>SMHI: fetchWeather()
@@ -194,7 +234,7 @@ sequenceDiagram
             rect rgba(46, 160, 67, 0.2)
             SMHI-->>W: timeSeries
             W->>LS: setItem('weather_cache')
-            W->>W: updateWeatherUI(data)
+            W->>W: updateWeatherUI(data, timestamp)
             end
         else Hämtningen misslyckades
             rect rgba(218, 54, 51, 0.2)
@@ -223,17 +263,21 @@ sequenceDiagram
 
 ```
 startsida-lokal-ai/
-├── index.html          # Sidans struktur
+├── index.html          # Sidans struktur och formuläret för egna länkar
 ├── style.css           # Allt utseende
-├── app.js              # Klocka, sök, kortkommandon och länkrutor
-├── links.js            # Mina länkar (ändras aldrig av modellen)
+├── app.js              # Klocka, sök, kortkommandon, länkrutor och formuläret
+├── links.js            # Mina fasta länkar (ändras aldrig av modellen)
+├── custom-links.js     # Läser, sparar och tar bort egna länkar i localStorage
 ├── weather.js          # Väderwidgeten: hämtning, cache och rendering
-├── logo/               # Loggor till länkrutorna
+├── favicon.svg         # Sidans ikon
+├── manifest.json       # Gör sidan till ett tillägg som ersätter ny flik
+├── logo/               # Loggor till länkrutorna och tilläggets ikoner
 ├── SPEC.md             # Kontrakt: id:n och klasser som inte får ändras
 ├── PLAN.md             # Uppgifterna för startsidan (T01–T08)
 ├── CLAUDE.md           # Regler som modellerna arbetar efter
 └── docs/
     ├── PLAN-weather.md     # Uppgifterna för väderwidgeten (W1–W12)
+    ├── PLAN-addlink.md     # Uppgifterna för egna länkar (L1–L8)
     ├── smhi.md             # Underlag om SMHI:s API till modellen
     └── smhi-example.json   # Riktigt API-svar som facit
 ```

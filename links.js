@@ -131,7 +131,7 @@ const LINKS = [
       },
       {
         name: 'Rootr',
-        url: 'https://rootr.com',
+        url: 'https://rootr.se',
         icon: 'fa-solid fa-briefcase',
       },
     ],
@@ -140,13 +140,13 @@ const LINKS = [
     group: 'Vardag',
     items: [
       {
-        name: 'Mail',
+        name: 'Outlook',
         url: 'https://hotmail.com',
         icon: 'fa-solid fa-envelope',
       },
       {
-        name: 'Vader',
-        url: 'https://weather.com',
+        name: 'SMHI',
+        url: 'https://smhi.se',
         icon: 'fa-solid fa-cloud-sun',
       },
     ],
