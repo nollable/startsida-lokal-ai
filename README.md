@@ -40,7 +40,7 @@ Nästan all kod är skriven av lokala AI-modeller som körs på mitt eget grafik
 </details>
 
 <p align="center">
-  <img src="docs/screenshot.png" alt="Startsidan med klocka, sökfält, länkrutor och väderwidget" width="800">
+  <img src="docs/screenshot.png" alt="Startsidan med klocka, sökfält, länkrutor, en egen länk med kryss för att ta bort, plus-rutan och väderwidgeten" width="800">
 </p>
 
 ## Varför det här projektet
