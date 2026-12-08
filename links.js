@@ -90,7 +90,6 @@ const LINKS = [
       },
       {
         name: 'eBay',
-        logo: 'logo/ebay.svg',
         url: 'https://ebay.com',
         icon: 'fa-brands fa-ebay',
       },
