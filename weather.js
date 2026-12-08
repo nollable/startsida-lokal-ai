@@ -45,6 +45,75 @@ const SYMBOLS = {
 const CACHE_KEY = 'weather_cache'
 const CACHE_DURATION = 60 * 60 * 1000 // 60 minuter
 
+function getDailyForecast(timeSeries) {
+  // Gruppera posterna per dag (använd svensk tidzon)
+  const dailyData = {}
+  
+  timeSeries.forEach(post => {
+    const date = new Date(post.time)
+    // Konvertera till svensk tidzon för att få rätt datum
+    const swedishDate = new Date(date.toLocaleString("sv-SE", {timeZone: "Europe/Stockholm"}))
+    const dateStr = swedishDate.toISOString().split('T')[0] // YYYY-MM-DD
+    
+    if (!dailyData[dateStr]) {
+      dailyData[dateStr] = []
+    }
+    dailyData[dateStr].push(post)
+  })
+  
+  // Få de närmaste 5 dagarna (inklusive idag)
+  const today = new Date()
+  today.setHours(0, 0, 0, 0)
+  const days = []
+  
+  for (let i = 0; i < 5; i++) {
+    const date = new Date(today)
+    date.setDate(today.getDate() + i)
+    const dateStr = date.toISOString().split('T')[0]
+    
+    if (dailyData[dateStr]) {
+      // Hitta min/max temperatur
+      let minTemp = Infinity
+      let maxTemp = -Infinity
+      let symbol = 1
+      
+      dailyData[dateStr].forEach(post => {
+        const temp = post.data.air_temperature
+        if (temp < minTemp) minTemp = temp
+        if (temp > maxTemp) maxTemp = temp
+        
+        // Om detta är närmast 12:00 svensk tid, använd symbolen
+        const postDate = new Date(post.time)
+        const swedishPostTime = new Date(postDate.toLocaleString("sv-SE", {timeZone: "Europe/Stockholm"}))
+        if (swedishPostTime.getHours() === 12) {
+          symbol = post.data.symbol_code
+        }
+      })
+      
+      // Om ingen post är klockan 12, använd den första posten
+      if (symbol === 1 && dailyData[dateStr].length > 0) {
+        symbol = dailyData[dateStr][0].data.symbol_code
+      }
+      
+      // Formatera veckodag
+      const dayName = new Date(dateStr).toLocaleDateString('sv-SE', { 
+        weekday: 'short', 
+        timeZone: 'Europe/Stockholm' 
+      })
+      
+      days.push({
+        day: dayName,
+        min: Math.round(minTemp),
+        max: Math.round(maxTemp),
+        symbol: symbol
+      })
+    }
+  }
+  
+  console.log('Dagsprognos:', days)
+  return days
+}
+
 function updateWeatherUI(data) {
   if (data && data.length > 0) {
     const weatherContainer = document.getElementById('weather')
