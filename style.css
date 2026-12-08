@@ -375,3 +375,64 @@ body {
 .animate-in {
   animation: weatherFadeIn 0.6s ease-out;
 }
+
+/* Lägg till regler för .tile-add och #add-link-dialog */
+.tile-add {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-decoration: none;
+  color: var(--text);
+  transition: transform 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+.tile-add .tile-logo {
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  border-radius: var(--radius);
+  border: 2px dashed var(--glass-border);
+  background-color: transparent;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: none;
+  backdrop-filter: none;
+}
+
+.tile-add .tile-logo i {
+  color: var(--muted);
+  font-size: 2rem;
+}
+
+#add-link-dialog {
+  background: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius);
+  padding: 20px;
+}
+
+#add-link-dialog::backdrop {
+  background: rgba(0, 0, 0, 0.6);
+}
+
+#add-link-dialog input {
+  width: 100%;
+  background-color: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius);
+  padding: 12px;
+  margin-bottom: 12px;
+  box-sizing: border-box;
+}
+
+#add-link-dialog button {
+  padding: 10px 20px;
+  border-radius: var(--radius);
+  border: 1px solid var(--glass-border);
+  background: var(--surface);
+  color: var(--text);
+  cursor: pointer;
+  margin-right: 8px;
+}
