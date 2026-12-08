@@ -79,7 +79,6 @@ const LINKS = [
     items: [
       {
         name: 'Amazon',
-        logo: 'logo/amazon.svg',
         url: 'https://amazon.se',
         icon: 'fa-brands fa-amazon',
       },
