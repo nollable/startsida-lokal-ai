@@ -44,6 +44,15 @@ function setupSearch() {
         tile.style.display = 'none';
       }
     });
+
+    const noResults = document.getElementById('no-results');
+    const visibleTiles = Array.from(tiles).filter(tile => tile.style.display !== 'none');
+    
+    if (searchText !== '' && visibleTiles.length === 0) {
+      noResults.style.display = 'block';
+    } else {
+      noResults.style.display = 'none';
+    }
   });
   
   // Handle form submission

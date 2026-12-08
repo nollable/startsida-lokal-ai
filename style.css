@@ -133,6 +133,13 @@ body {
   transition: color 0.3s ease;
 }
 
+#no-results {
+  text-align: center;
+  padding: 40px;
+  color: var(--muted);
+  font-size: 1.2rem;
+}
+
 /* Hover-effekter */
 .tile:hover .tile-logo {
   transform: translateY(-5px);
