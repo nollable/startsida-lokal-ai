@@ -170,10 +170,11 @@ function renderLinks(groups) {
 
   // Add custom links after regular links
   const customLinks = getCustomLinks()
-  customLinks.forEach(item => {
+  customLinks.forEach((item, index) => {
     const link = document.createElement('a')
     link.href = item.url
-    link.className = 'tile'
+    link.className = 'tile tile-custom'
+    link.dataset.index = index
 
     // Create tile-logo div
     const tileLogo = document.createElement('div')
@@ -200,9 +201,16 @@ function renderLinks(groups) {
     tileName.className = 'tile-name'
     tileName.textContent = item.name
 
+    // Create remove button
+    const removeButton = document.createElement('button')
+    removeButton.className = 'tile-remove'
+    removeButton.title = 'Ta bort'
+    removeButton.textContent = '×'
+
     // Assemble the tile
     link.appendChild(tileLogo)
     link.appendChild(tileName)
+    link.appendChild(removeButton)
 
     // Add tile to tiles container
     tilesContainer.appendChild(link)
@@ -273,6 +281,23 @@ document.querySelector('#add-link-dialog form').addEventListener('submit', funct
   // Save the link and reload
   saveCustomLink(nameInput.value.trim(), url)
   location.reload()
+})
+
+// Add event listener for remove buttons
+document.addEventListener('click', function(event) {
+  if (event.target.closest('.tile-remove')) {
+    event.preventDefault()
+    event.stopPropagation()
+    
+    const tile = event.target.closest('.tile')
+    const index = tile.dataset.index
+    const name = tile.querySelector('.tile-name').textContent
+    
+    if (confirm('Ta bort ' + name + '?')) {
+      removeCustomLink(index)
+      location.reload()
+    }
+  }
 })
 
 // Update clock immediately and then every second
