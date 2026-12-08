@@ -18,87 +18,97 @@ function updateClock() {
 }
 
 function setupSearch() {
-  const searchForm = document.getElementById('search-form');
-  const searchInput = document.getElementById('search');
-  const tiles = document.querySelectorAll('a.tile');
-  
+  const searchForm = document.getElementById('search-form')
+  const searchInput = document.getElementById('search')
+  const tiles = document.querySelectorAll('a.tile')
+
   // Set focus on search input when page loads
   setTimeout(() => {
-    searchInput.focus();
-  }, 10);
-  
+    searchInput.focus()
+  }, 10)
+
   // Handle live filtering
-  searchInput.addEventListener('input', function() {
-    const searchText = this.value.trim();
-    
+  searchInput.addEventListener('input', function () {
+    const searchText = this.value.trim()
+
     tiles.forEach(tile => {
-      const tileName = tile.querySelector('.tile-name').textContent;
-      
+      const tileName = tile.querySelector('.tile-name').textContent
+
       if (searchText === '') {
         // Show all tiles when search is empty
-        tile.style.display = '';
+        tile.style.display = ''
       } else if (tileName.toLowerCase().includes(searchText.toLowerCase())) {
         // Show matching tiles (case-insensitive)
-        tile.style.display = '';
+        tile.style.display = ''
       } else {
         // Hide non-matching tiles
-        tile.style.display = 'none';
+        tile.style.display = 'none'
       }
-    });
+    })
 
-    const noResults = document.getElementById('no-results');
-    const visibleTiles = Array.from(tiles).filter(tile => tile.style.display !== 'none');
-    
+    const noResults = document.getElementById('no-results')
+    const visibleTiles = Array.from(tiles).filter(
+      tile => tile.style.display !== 'none'
+    )
+
     if (searchText !== '' && visibleTiles.length === 0) {
-      noResults.style.display = 'block';
+      noResults.style.display = 'block'
     } else {
-      noResults.style.display = 'none';
+      noResults.style.display = 'none'
     }
-  });
-  
+  })
+
   // Handle form submission
-  searchForm.addEventListener('submit', function(event) {
-    event.preventDefault(); // Stop default behavior
-    
-    const searchText = searchInput.value.trim();
-    
+  searchForm.addEventListener('submit', function (event) {
+    event.preventDefault() // Stop default behavior
+
+    const searchText = searchInput.value.trim()
+
     // If search text is empty, do nothing
     if (searchText === '') {
-      return;
+      return
     }
-    
+
     // Count visible tiles
-    const visibleTiles = Array.from(tiles).filter(tile => tile.style.display !== 'none');
-    
+    const visibleTiles = Array.from(tiles).filter(
+      tile => tile.style.display !== 'none'
+    )
+
     if (visibleTiles.length === 1) {
       // If exactly one tile is visible, navigate to its href
-      window.location.href = visibleTiles[0].href;
+      window.location.href = visibleTiles[0].href
     } else {
       // Otherwise search on DuckDuckGo
-      window.location.href = "https://duckduckgo.com/?q=" + encodeURIComponent(searchText);
+      window.location.href =
+        'https://duckduckgo.com/?q=' + encodeURIComponent(searchText)
     }
-  });
-  
+  })
+
   // Handle Escape key to clear search and show all tiles
-  searchInput.addEventListener('keydown', function(event) {
+  searchInput.addEventListener('keydown', function (event) {
     if (event.key === 'Escape') {
-      this.value = '';
+      this.value = ''
       tiles.forEach(tile => {
-        tile.style.display = '';
-      });
+        tile.style.display = ''
+      })
     }
-  });
+  })
 }
 
 // Handle keyboard shortcuts
-document.addEventListener('keydown', function(event) {
+document.addEventListener('keydown', function (event) {
   // Check if the key is "/" and we're not already focused on an input or textarea
-  if (event.key === '/' && 
-      !(document.activeElement.tagName === 'INPUT' || document.activeElement.tagName === 'TEXTAREA')) {
-    event.preventDefault();
-    document.getElementById('search').focus();
+  if (
+    event.key === '/' &&
+    !(
+      document.activeElement.tagName === 'INPUT' ||
+      document.activeElement.tagName === 'TEXTAREA'
+    )
+  ) {
+    event.preventDefault()
+    document.getElementById('search').focus()
   }
-});
+})
 
 function renderLinks(groups) {
   const linksContainer = document.getElementById('links')
@@ -113,46 +123,46 @@ function renderLinks(groups) {
       const link = document.createElement('a')
       link.href = item.url
       link.className = 'tile'
-      
+
       // Create tile-logo div
       const tileLogo = document.createElement('div')
       tileLogo.className = 'tile-logo'
-      
+
       // Create img element
       const img = document.createElement('img')
       img.alt = item.name
-      
+
       // Set image source
       if (item.logo) {
-        img.src = item.logo;
+        img.src = item.logo
       } else {
         // Ingen lokal logga: hämta sajtens egen favicon
-        img.src = `https://www.google.com/s2/favicons?domain=${new URL(item.url).hostname}&sz=128`;
+        img.src = `https://www.google.com/s2/favicons?domain=${new URL(item.url).hostname}&sz=128`
       }
-      
+
       // Handle image loading errors
-      img.onerror = function() {
-        this.src = 'logo/default.svg';
-        this.onerror = null;
-      };
-      
+      img.onerror = function () {
+        this.src = 'logo/default.svg'
+        this.onerror = null
+      }
+
       // Set background color if specified
       if (item.bg) {
-        tileLogo.style.backgroundColor = item.bg;
+        tileLogo.style.backgroundColor = item.bg
       }
-      
+
       // Append img to tile-logo
-      tileLogo.appendChild(img);
-      
+      tileLogo.appendChild(img)
+
       // Create tile-name span
       const tileName = document.createElement('span')
       tileName.className = 'tile-name'
       tileName.textContent = item.name
-      
+
       // Assemble the tile
       link.appendChild(tileLogo)
       link.appendChild(tileName)
-      
+
       // Add tile to tiles container
       tilesContainer.appendChild(link)
     })
@@ -162,12 +172,16 @@ function renderLinks(groups) {
   linksContainer.appendChild(tilesContainer)
 }
 
+document.getElementById('weather').addEventListener('click', function () {
+  this.classList.toggle('is-expanded')
+})
+
 // Call the function with the global LINKS variable
 renderLinks(LINKS)
 
 // Update clock immediately and then every second
 updateClock()
-setInterval(updateClock, 1000);
+setInterval(updateClock, 1000)
 
 // Setup search functionality
-setupSearch();
+setupSearch()
