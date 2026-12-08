@@ -151,6 +151,12 @@ body {
   color: var(--text);
 }
 
+/* Klick-effekt (Active) */
+.tile:active .tile-logo {
+  transform: translateY(0) scale(0.95);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.6);
+}
+
 /* Fokus-tillgänglighet */
 .tile:focus-visible .tile-logo {
   outline: 3px solid var(--accent);
