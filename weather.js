@@ -63,7 +63,7 @@ function updateWeatherUI(data) {
     // Skapa och lägg till weather-desc
     const descDiv = document.createElement('div');
     descDiv.className = 'weather-desc';
-    descDiv.textContent = `${symbolText}, ${windSpeed} m/s`;
+    descDiv.innerHTML = `<i class="fas fa-wind" style="margin-right:5px; opacity:0.7"></i> ${symbolText} ${windSpeed} m/s`;
     weatherContainer.appendChild(descDiv);
 
     // Skapa och lägg till weather-hours
