@@ -202,10 +202,22 @@ function updateWeatherUI(data) {
     sourceDiv.textContent = 'Källa: SMHI'
     weatherContainer.appendChild(sourceDiv)
 
+    // Skapa en container för väderdetaljer
+    const weatherDetails = document.createElement('div')
+    weatherDetails.className = 'weather-details'
+
     // Lägg till dagarna efter timmarna men innan källan
     if (hoursDiv) {
       weatherContainer.insertBefore(daysContainer, hoursDiv.nextSibling)
     }
+
+    // Lägg till alla detaljer i den nya containern
+    weatherDetails.appendChild(hoursDiv)
+    weatherDetails.appendChild(daysContainer)
+    weatherDetails.appendChild(sourceDiv)
+    
+    // Lägg till containern i vädercontainern
+    weatherContainer.appendChild(weatherDetails)
 
     weatherContainer.classList.remove('animate-in')
     void weatherContainer.offsetWidth
