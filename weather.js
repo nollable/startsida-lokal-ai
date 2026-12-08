@@ -215,6 +215,35 @@ async function initWeather() {
       console.error('Ett fel uppstod vid skrivning till localStorage:', e)
     }
     updateWeatherUI(data)
+    
+    // Visa dagsprognos
+    const dailyForecast = getDailyForecast(data)
+    const weatherContainer = document.getElementById('weather')
+    
+    // Skapa container för dagar
+    const daysContainer = document.createElement('div')
+    daysContainer.className = 'weather-days'
+    
+    dailyForecast.forEach(day => {
+      const dayDiv = document.createElement('div')
+      dayDiv.className = 'weather-day'
+      
+      const symbolText = SYMBOLS[day.symbol] || 'Okänd'
+      
+      dayDiv.innerHTML = `
+        <span class="w-day">${day.day}</span>
+        <span class="w-symbol">${symbolText}</span>
+        <span class="w-temp">${day.min}° / ${day.max}°</span>
+      `
+      
+      daysContainer.appendChild(dayDiv)
+    })
+    
+    // Lägg till dagarna efter timmarna men innan källan
+    const hoursDiv = weatherContainer.querySelector('.weather-hours')
+    if (hoursDiv) {
+      weatherContainer.insertBefore(daysContainer, hoursDiv.nextSibling)
+    }
   } else {
     document.getElementById('weather').textContent = 'Väder ej tillgängligt'
   }
