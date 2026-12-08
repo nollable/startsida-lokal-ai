@@ -251,6 +251,30 @@ document.getElementById('cancel-button').addEventListener('click', function() {
   dialog.close()
 })
 
+// Add event listener for form submission
+document.querySelector('#add-link-dialog form').addEventListener('submit', function(event) {
+  event.preventDefault()
+  
+  const nameInput = this.elements.name
+  const urlInput = this.elements.url
+  
+  // Check if fields are empty
+  if (!nameInput.value.trim() || !urlInput.value.trim()) {
+    return
+  }
+  
+  let url = urlInput.value.trim()
+  
+  // Add https:// prefix if missing
+  if (!url.startsWith('http://') && !url.startsWith('https://')) {
+    url = 'https://' + url
+  }
+  
+  // Save the link and reload
+  saveCustomLink(nameInput.value.trim(), url)
+  location.reload()
+})
+
 // Update clock immediately and then every second
 updateClock()
 setInterval(updateClock, 1000)
