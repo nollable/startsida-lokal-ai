@@ -116,7 +116,8 @@ function renderLinks(groups) {
       if (item.logo) {
         img.src = item.logo;
       } else {
-        img.src = 'logo/default.svg';
+        // Ingen lokal logga: hämta sajtens egen favicon
+        img.src = `https://www.google.com/s2/favicons?domain=${new URL(item.url).hostname}&sz=128`;
       }
       
       // Handle image loading errors
