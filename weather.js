@@ -39,8 +39,10 @@ const SYMBOLS = {
   27: "Ymnigt snöfall"
 };
 
-// Anropa när sidan laddas
-fetchWeather().then(data => {
+const CACHE_KEY = 'weather_cache';
+const CACHE_DURATION = 60 * 60 * 1000; // 60 minuter
+
+function updateWeatherUI(data) {
   if (data && data.length > 0) {
     const forecast = data.slice(0, 6).map(post => {
       const date = new Date(post.time);
@@ -57,5 +59,33 @@ fetchWeather().then(data => {
     }).join('\n');
     
     document.getElementById('weather').textContent = forecast;
+  }
+}
+
+// Anropa när sidan laddas
+try {
+  const cached = localStorage.getItem(CACHE_KEY);
+  if (cached) {
+    const { timestamp, data } = JSON.parse(cached);
+    if (Date.now() - timestamp < CACHE_DURATION) {
+      updateWeatherUI(data);
+      return;
+    }
+  }
+} catch (e) {
+  console.error("Ett fel uppstod vid läsning från localStorage:", e);
+}
+
+fetchWeather().then(data => {
+  if (data) {
+    try {
+      localStorage.setItem(CACHE_KEY, JSON.stringify({
+        timestamp: Date.now(),
+        data: data
+      }));
+    } catch (e) {
+      console.error("Ett fel uppstod vid skrivning till localStorage:", e);
+    }
+    updateWeatherUI(data);
   }
 });
