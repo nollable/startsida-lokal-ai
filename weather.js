@@ -156,8 +156,10 @@ function updateWeatherUI(data) {
     // 5. Skapa och lägg till uppdatera-knapp
     const updateButton = document.createElement('button')
     updateButton.className = 'weather-update-btn'
-    updateButton.textContent = 'Uppdatera'
-    updateButton.onclick = function() {
+    updateButton.innerHTML = '<i class="fas fa-rotate-right"></i>'
+    updateButton.title = 'Uppdatera väder'
+    updateButton.onclick = function(event) {
+      event.stopPropagation();
       // Hämta nya data direkt från API:t
       fetchWeather().then(newData => {
         if (newData) {
