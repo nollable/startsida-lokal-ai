@@ -195,6 +195,21 @@ body {
   opacity: 0.75;
   transition: opacity 0.2s ease;
   z-index: 1000;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  column-gap: 14px;
+  align-items: center;
+  transition: all 0.3s ease;
+  cursor: pointer; /* Gör att man ser att den går att klicka på */
+}
+
+#weather > * {
+  grid-column: 1 / -1;
+}
+
+#weather > .weather-now,
+#weather > .weather-desc {
+  grid-column: auto;
 }
 
 #weather:hover {
@@ -217,10 +232,8 @@ body {
 
 .weather-desc {
   color: var(--muted);
-  font-size: 0.8rem;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  font-size: 0.95rem;
+  line-height: 1.3;
 }
 
 .weather-hours {
