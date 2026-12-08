@@ -182,135 +182,152 @@ body {
 
 #weather {
   position: fixed;
-  top: 20px;
   right: 20px;
+  bottom: 20px;
+  width: 240px;
+  padding: 14px 16px 10px;
   background: var(--surface);
-  backdrop-filter: blur(15px);
+  backdrop-filter: blur(12px);
   border: 1px solid var(--glass-border);
   border-radius: var(--radius);
-  padding: 16px 20px; /* Lite mer padding inuti */
-
-  /* Ökade bredden så att texten får plats */
-  max-width: 280px;
-
-  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+  font-size: 0.8rem;
+  opacity: 0.75;
+  transition: opacity 0.2s ease;
   z-index: 1000;
-  will-change: transform, opacity;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  column-gap: 14px;
+  align-items: center;
+  transition: all 0.3s ease;
+  cursor: pointer; /* Gör att man ser att den går att klicka på */
 }
 
-.weather-location {
-  font-size: 1rem; /* Större */
-  font-weight: 700;
-  color: var(--accent);
-  margin-bottom: -2px;
-  text-transform: uppercase;
-  letter-spacing: 1px;
+#weather > * {
+  grid-column: 1 / -1;
+}
+
+#weather > .weather-now,
+#weather > .weather-desc {
+  grid-column: auto;
+}
+
+#weather:hover {
   opacity: 1;
 }
 
+.weather-location {
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: var(--accent);
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
 .weather-now {
-  font-size: 3rem; /* Betydligt större huvudtemperatur */
-  font-weight: 900;
-  line-height: 1;
-  margin-bottom: 4px;
+  font-size: 2rem;
+  font-weight: 800;
+  line-height: 1.1;
 }
 
 .weather-desc {
   color: var(--muted);
-  font-size: 1rem; /* Större */
-  margin-bottom: 12px;
+  font-size: 0.95rem;
+  line-height: 1.3;
+}
+
+.weather-hours {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  margin-top: 10px;
+  padding-top: 8px;
+  border-top: 1px solid var(--glass-border);
+}
+
+.weather-hour {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  line-height: 1.3;
+}
+
+.w-time {
+  font-size: 0.65rem;
+  color: var(--muted);
+}
+
+.w-temp {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.w-precip {
+  font-size: 0.6rem;
+  color: var(--muted);
+}
+
+.w-precip i {
+  display: none;
+}
+
+.weather-days {
+  margin-top: 8px;
+  padding-top: 6px;
+  border-top: 1px solid var(--glass-border);
+}
+
+.weather-day {
+  display: grid;
+  grid-template-columns: 32px 1fr auto;
+  align-items: center;
+  padding: 2px 0;
+  font-size: 0.75rem;
+}
+
+.weather-day .w-day {
+  text-transform: capitalize;
+}
+
+.weather-day .w-symbol {
+  color: var(--muted);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
-.weather-hours {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 16px; /* Mer luft mellan kolumnerna */
-  margin-top: 10px;
-  padding-top: 10px;
-  border-top: 1px solid var(--glass-border);
-  align-items: center;
-}
-
-/* Varje cell i prognosrutan */
-.weather-hour {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  font-size: 0.9rem; /* Grundstorlek uppe */
-  line-height: 1.1;
-}
-
-/* Tiden (längst upp i cellen) */
-.w-time {
-  font-size: 0.75rem;
-  color: var(--muted);
-  opacity: 0.8;
-}
-
-/* Temperaturen (mitten av cellen) */
-.w-temp {
-  font-weight: bold;
-  color: var(--text);
-  font-size: 1.1rem;
-  margin: 2px 0;
-}
-
-/* Procenten (längst ner i cellen) */
-.w-precip {
-  font-size: 0.75rem;
-  color: var(--muted);
-  opacity: 0.7;
-}
-
-.weather-days {
-  margin-top: 12px;
-  border-top: 1px solid var(--glass-border);
-  padding-top: 8px;
-}
-
-.weather-day {
-  display: grid;
-  grid-template-columns: 40px 1fr auto;
-  align-items: center;
-  font-size: 0.85rem;
-}
-
 .weather-day .w-temp {
-  font-size: 0.85rem;
+  font-size: 0.75rem;
   text-align: right;
-  font-weight: 600;
-}
-
-.weather-day .w-symbol {
-  color: var(--muted);
-  font-size: 0.85rem;
+  padding-left: 8px;
 }
 
 .weather-source {
+  margin-top: 6px;
+  font-size: 0.6rem;
   color: var(--muted);
-  font-size: 0.75rem;
-  margin-top: 10px;
   text-align: right;
   opacity: 0.6;
 }
 
-/* Animationer */
-@keyframes slideInRight {
-  0% {
-    opacity: 0;
-    transform: translateX(30px) scale(0.95);
-  }
-  100% {
-    opacity: 1;
-    transform: translateX(0) scale(1);
+@media (max-width: 900px) {
+  #weather {
+    display: none;
   }
 }
 
-/* Klassen som triggas via JS */
+/* Animation när widgeten laddas */
+@keyframes weatherFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 0.75;
+    transform: translateY(0);
+  }
+}
+
 .animate-in {
-  animation: slideInRight 0.8s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  animation: weatherFadeIn 0.6s ease-out;
 }
