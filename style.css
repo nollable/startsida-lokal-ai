@@ -266,6 +266,23 @@ body {
   opacity: 0.7;
 }
 
+.weather-days {
+  margin-top: 12px;
+  border-top: 1px solid var(--glass-border);
+  padding-top: 8px;
+}
+
+.weather-day {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 0.85rem;
+}
+
+.weather-day .w-temp {
+  color: var(--muted);
+}
+
 .weather-source {
   color: var(--muted);
   font-size: 0.75rem;
