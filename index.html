@@ -32,6 +32,15 @@
       <div id="no-results" style="display: none;">Inga resultat hittades</div>
     </main>
 
+    <dialog id="add-link-dialog">
+      <form>
+        <input type="text" name="name" placeholder="Namn" required />
+        <input type="url" name="url" placeholder="Adress" required />
+        <button type="submit">Spara</button>
+        <button type="button" id="cancel-button">Avbryt</button>
+      </form>
+    </dialog>
+
     <script src="weather.js"></script>
     <script src="links.js"></script>
     <script src="custom-links.js"></script>

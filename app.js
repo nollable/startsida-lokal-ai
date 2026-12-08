@@ -208,6 +208,23 @@ function renderLinks(groups) {
     tilesContainer.appendChild(link)
   })
 
+  // Add plus tile at the end
+  const addTile = document.createElement('div')
+  addTile.className = 'tile tile-add'
+  
+  const addTileLogo = document.createElement('div')
+  addTileLogo.className = 'tile-logo'
+  addTileLogo.innerHTML = '<i class="fa-solid fa-plus"></i>'
+  
+  const addTileName = document.createElement('span')
+  addTileName.className = 'tile-name'
+  addTileName.textContent = 'Lägg till'
+  
+  addTile.appendChild(addTileLogo)
+  addTile.appendChild(addTileName)
+  
+  tilesContainer.appendChild(addTile)
+
   // Add tiles container directly to links container
   linksContainer.appendChild(tilesContainer)
 }
@@ -219,6 +236,20 @@ document.getElementById('weather').addEventListener('click', function () {
 
 // Call the function with the global LINKS variable
 renderLinks(LINKS)
+
+// Add event listener for the plus tile
+document.addEventListener('click', function(event) {
+  if (event.target.closest('.tile-add')) {
+    const dialog = document.getElementById('add-link-dialog')
+    dialog.showModal()
+  }
+})
+
+// Add event listener for cancel button
+document.getElementById('cancel-button').addEventListener('click', function() {
+  const dialog = document.getElementById('add-link-dialog')
+  dialog.close()
+})
 
 // Update clock immediately and then every second
 updateClock()
