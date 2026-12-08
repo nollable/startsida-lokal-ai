@@ -21,9 +21,30 @@ function updateClock() {
 function setupSearch() {
   const searchForm = document.getElementById('search-form');
   const searchInput = document.getElementById('search');
+  const tiles = document.querySelectorAll('a.tile');
   
   // Set focus on search input when page loads
   searchInput.focus();
+  
+  // Handle live filtering
+  searchInput.addEventListener('input', function() {
+    const searchText = this.value.trim();
+    
+    tiles.forEach(tile => {
+      const tileName = tile.querySelector('.tile-name').textContent;
+      
+      if (searchText === '') {
+        // Show all tiles when search is empty
+        tile.style.display = '';
+      } else if (tileName.includes(searchText)) {
+        // Show matching tiles
+        tile.style.display = '';
+      } else {
+        // Hide non-matching tiles
+        tile.style.display = 'none';
+      }
+    });
+  });
   
   // Handle form submission
   searchForm.addEventListener('submit', function(event) {
@@ -31,9 +52,25 @@ function setupSearch() {
     
     const searchText = searchInput.value.trim();
     
-    if (searchText !== '') {
-      // Navigate to DuckDuckGo search
+    // Count visible tiles
+    const visibleTiles = Array.from(tiles).filter(tile => tile.style.display !== 'none');
+    
+    if (searchText !== '' && visibleTiles.length === 1) {
+      // If exactly one tile is visible, navigate to its href
+      window.location.href = visibleTiles[0].href;
+    } else {
+      // Otherwise search on DuckDuckGo
       window.location.href = "https://duckduckgo.com/?q=" + encodeURIComponent(searchText);
+    }
+  });
+  
+  // Handle Escape key to clear search and show all tiles
+  searchInput.addEventListener('keydown', function(event) {
+    if (event.key === 'Escape') {
+      this.value = '';
+      tiles.forEach(tile => {
+        tile.style.display = '';
+      });
     }
   });
 }
