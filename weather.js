@@ -44,6 +44,12 @@ const CACHE_DURATION = 60 * 60 * 1000; // 60 minuter
 
 function updateWeatherUI(data) {
   if (data && data.length > 0) {
+    const current = data[0].data;
+    const temp = Math.round(current.air_temperature);
+    const code = current.symbol_code;
+    const windSpeed = current.wind_speed;
+    const symbolText = SYMBOLS[code] || "Okänd";
+
     const forecast = data.slice(0, 6).map(post => {
       const date = new Date(post.time);
       const time = new Intl.DateTimeFormat('sv-SE', {
@@ -53,42 +59,42 @@ function updateWeatherUI(data) {
         hour12: false
       }).format(date);
       
-      const temp = Math.round(post.data.air_temperature);
-      const risk = Math.round(post.data.probability_of_precipitation);
-      return `${time}, ${temp}, ${risk}%`;
+      const fTemp = Math.round(post.data.air_temperature);
+      const fRisk = Math.round(post.data.probability_of_precipitation);
+      return `${time}, ${fTemp}, ${fRisk}%`;
     }).join('\n');
     
-    document.getElementById('weather').textContent = forecast;
+    document.getElementById('weather').textContent = `${temp}\n${code} ${symbolText}, ${windSpeed} m/s\n${forecast}`;
+  }
+}
+
+async function initWeather() {
+  try {
+    const cached = localStorage.getItem(CACHE_KEY);
+    if (cached) {
+      const { timestamp, data } = JSON.parse(cached);
+      if (Date.now() - timestamp < CACHE_DURATION) {
+        updateWeatherUI(data);
+        return;
+      }
+    }
+  } catch (e) {
+    console.error("Ett fel uppstod vid läsning från localStorage:", e);
+  }
+
+  const data = await fetchWeather();
+  if (data) {
+    try {
+      localStorage.setItem(CACHE_KEY, JSON.stringify({
+        timestamp: Date.now(),
+        data: data
+      }));
+    } catch (e) {
+      console.error("Ett fel uppstod vid skrivning till localStorage:", e);
+    }
+    updateWeatherUI(data);
   }
 }
 
 // Anropa när sidan laddas
-let shouldFetch = true;
-try {
-  const cached = localStorage.getItem(CACHE_KEY);
-  if (cached) {
-    const { timestamp, data } = JSON.parse(cached);
-    if (Date.now() - timestamp < CACHE_DURATION) {
-      updateWeatherUI(data);
-      shouldFetch = false;
-    }
-  }
-} catch (e) {
-  console.error("Ett fel uppstod vid läsning från localStorage:", e);
-}
-
-if (shouldFetch) {
-  fetchWeather().then(data => {
-    if (data) {
-      try {
-        localStorage.setItem(CACHE_KEY, JSON.stringify({
-          timestamp: Date.now(),
-          data: data
-        }));
-      } catch (e) {
-        console.error("Ett fel uppstod vid skrivning till localStorage:", e);
-      }
-      updateWeatherUI(data);
-    }
-  });
-}
+initWeather();
