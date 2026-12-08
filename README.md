@@ -142,9 +142,8 @@ Det här har gjort störst skillnad för att få en lokal modell att lyckas:
 Inget att installera. Klona och öppna:
 
 ```bash
-git clone https://github.com/nollable/startsida.git
+git clone https://github.com/nollable/startsida-lokal-ai.git
 ```
-<!-- TODO: kontrollera användarnamn och reponamn när repot är skapat på GitHub -->
 
 Öppna sedan `index.html` i webbläsaren, eller sätt den som startsida.
 
@@ -223,7 +222,7 @@ sequenceDiagram
 ## Projektstruktur
 
 ```
-startsida/
+startsida-lokal-ai/
 ├── index.html          # Sidans struktur
 ├── style.css           # Allt utseende
 ├── app.js              # Klocka, sök, kortkommandon och länkrutor
