@@ -93,6 +93,8 @@ async function initWeather() {
       console.error("Ett fel uppstod vid skrivning till localStorage:", e);
     }
     updateWeatherUI(data);
+  } else {
+    document.getElementById('weather').textContent = "Väder ej tillgängligt";
   }
 }
 
