@@ -153,6 +153,33 @@ function updateWeatherUI(data) {
     })
     weatherContainer.appendChild(updatedDiv)
 
+    // 5. Skapa och lägg till uppdatera-knapp
+    const updateButton = document.createElement('button')
+    updateButton.className = 'weather-update-btn'
+    updateButton.textContent = 'Uppdatera'
+    updateButton.onclick = function() {
+      // Hämta nya data direkt från API:t
+      fetchWeather().then(newData => {
+        if (newData) {
+          try {
+            localStorage.setItem(
+              CACHE_KEY,
+              JSON.stringify({
+                timestamp: Date.now(),
+                data: newData,
+              })
+            )
+          } catch (e) {
+            console.error('Ett fel uppstod vid skrivning till localStorage:', e)
+          }
+          updateWeatherUI(newData)
+        }
+      }).catch(error => {
+        console.error('Ett fel uppstod vid hämtning av väderdata:', error)
+      })
+    }
+    weatherContainer.appendChild(updateButton)
+
     // ... resten av din kod (weather-hours och weather-source) är densamma ...
     const hoursDiv = document.createElement('div')
     hoursDiv.className = 'weather-hours'

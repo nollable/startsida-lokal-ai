@@ -325,6 +325,24 @@ body {
   opacity: 0.6;
 }
 
+.weather-update-btn {
+  margin-top: 6px;
+  padding: 4px 8px;
+  background-color: rgba(255, 255, 255, 0.1);
+  color: var(--text);
+  border: 1px solid var(--glass-border);
+  border-radius: 4px;
+  font-size: 0.6rem;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  text-align: right;
+}
+
+.weather-update-btn:hover {
+  background-color: rgba(255, 255, 255, 0.2);
+  border-color: var(--accent);
+}
+
 .weather-source {
   margin-top: 6px;
   font-size: 0.6rem;
