@@ -185,34 +185,108 @@ body {
   top: 20px;
   right: 20px;
   background: var(--surface);
+  backdrop-filter: blur(15px);
   border: 1px solid var(--glass-border);
   border-radius: var(--radius);
-  padding: 16px;
+  padding: 16px 20px; /* Lite mer padding inuti */
+
+  /* Ökade bredden så att texten får plats */
+  max-width: 280px;
+
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+  z-index: 1000;
+  will-change: transform, opacity;
+}
+
+.weather-location {
+  font-size: 1rem; /* Större */
+  font-weight: 700;
+  color: var(--accent);
+  margin-bottom: -2px;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  opacity: 1;
 }
 
 .weather-now {
-  font-size: 2.5rem;
-  font-weight: bold;
+  font-size: 3rem; /* Betydligt större huvudtemperatur */
+  font-weight: 900;
+  line-height: 1;
+  margin-bottom: 4px;
 }
 
 .weather-desc {
   color: var(--muted);
-  font-size: 0.9rem;
+  font-size: 1rem; /* Större */
+  margin-bottom: 12px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .weather-hours {
-  display: flex;
-  gap: 12px;
-  margin-top: 12px;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px; /* Mer luft mellan kolumnerna */
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid var(--glass-border);
+  align-items: center;
 }
 
+/* Varje cell i prognosrutan */
 .weather-hour {
-  text-align: center;
-  font-size: 0.8rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.9rem; /* Grundstorlek uppe */
+  line-height: 1.1;
+}
+
+/* Tiden (längst upp i cellen) */
+.w-time {
+  font-size: 0.75rem;
+  color: var(--muted);
+  opacity: 0.8;
+}
+
+/* Temperaturen (mitten av cellen) */
+.w-temp {
+  font-weight: bold;
+  color: var(--text);
+  font-size: 1.1rem;
+  margin: 2px 0;
+}
+
+/* Procenten (längst ner i cellen) */
+.w-precip {
+  font-size: 0.75rem;
+  color: var(--muted);
+  opacity: 0.7;
 }
 
 .weather-source {
   color: var(--muted);
-  font-size: 0.7rem;
-  margin-top: 8px;
+  font-size: 0.75rem;
+  margin-top: 10px;
+  text-align: right;
+  opacity: 0.6;
+}
+
+/* Animationer */
+@keyframes slideInRight {
+  0% {
+    opacity: 0;
+    transform: translateX(30px) scale(0.95);
+  }
+  100% {
+    opacity: 1;
+    transform: translateX(0) scale(1);
+  }
+}
+
+/* Klassen som triggas via JS */
+.animate-in {
+  animation: slideInRight 0.8s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
