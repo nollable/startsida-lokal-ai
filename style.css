@@ -273,14 +273,21 @@ body {
 }
 
 .weather-day {
-  display: flex;
-  justify-content: space-between;
-  gap: 12px;
+  display: grid;
+  grid-template-columns: 40px 1fr auto;
+  align-items: center;
   font-size: 0.85rem;
 }
 
 .weather-day .w-temp {
+  font-size: 0.85rem;
+  text-align: right;
+  font-weight: 600;
+}
+
+.weather-day .w-symbol {
   color: var(--muted);
+  font-size: 0.85rem;
 }
 
 .weather-source {
