@@ -179,3 +179,40 @@ body {
     font-size: 0.75rem;
   }
 }
+
+#weather {
+  position: fixed;
+  top: 20px;
+  right: 20px;
+  background: var(--surface);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius);
+  padding: 16px;
+}
+
+.weather-now {
+  font-size: 2.5rem;
+  font-weight: bold;
+}
+
+.weather-desc {
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.weather-hours {
+  display: flex;
+  gap: 12px;
+  margin-top: 12px;
+}
+
+.weather-hour {
+  text-align: center;
+  font-size: 0.8rem;
+}
+
+.weather-source {
+  color: var(--muted);
+  font-size: 0.7rem;
+  margin-top: 8px;
+}
