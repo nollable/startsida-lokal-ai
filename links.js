@@ -51,7 +51,6 @@ const LINKS = [
       },
       {
         name: 'ChatGPT',
-        logo: 'logo/chatgpt.svg',
         url: 'https://chatgpt.com',
         icon: 'fa-solid fa-comment-dots',
       },
