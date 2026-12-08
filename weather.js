@@ -13,6 +13,6 @@ async function fetchWeather() {
 fetchWeather().then(data => {
   if (data && data.length > 0) {
     const temp = Math.round(data[0].data.air_temperature);
-    document.getElementById('weather').textContent = `${temp}°C`;
+    document.getElementById('weather').textContent = `${temp}`;
   }
 });
