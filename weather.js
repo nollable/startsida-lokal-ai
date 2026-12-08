@@ -143,6 +143,16 @@ function updateWeatherUI(data) {
     descDiv.innerHTML = `<i class="fas fa-wind" style="margin-right:5px; opacity:0.7"></i> ${symbolText} ${windSpeed} m/s`
     weatherContainer.appendChild(descDiv)
 
+    // 4. Skapa och lägg till uppdaterad-tid
+    const updatedDiv = document.createElement('div')
+    updatedDiv.className = 'weather-updated'
+    updatedDiv.textContent = 'Uppdaterad: ' + new Date().toLocaleTimeString('sv-SE', {
+      hour: '2-digit',
+      minute: '2-digit',
+      timeZone: 'Europe/Stockholm'
+    })
+    weatherContainer.appendChild(updatedDiv)
+
     // ... resten av din kod (weather-hours och weather-source) är densamma ...
     const hoursDiv = document.createElement('div')
     hoursDiv.className = 'weather-hours'

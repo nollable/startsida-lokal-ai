@@ -317,6 +317,14 @@ body {
   padding-left: 8px;
 }
 
+.weather-updated {
+  margin-top: 4px;
+  font-size: 0.6rem;
+  color: var(--muted);
+  text-align: right;
+  opacity: 0.6;
+}
+
 .weather-source {
   margin-top: 6px;
   font-size: 0.6rem;
