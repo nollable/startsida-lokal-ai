@@ -204,7 +204,7 @@ function updateWeatherUI(data) {
 
     // Lägg till dagarna efter timmarna men innan källan
     if (hoursDiv) {
-      weatherContainer.insertBefore(daysContainer, sourceDiv)
+      weatherContainer.insertBefore(daysContainer, hoursDiv.nextSibling)
     }
 
     weatherContainer.classList.remove('animate-in')
