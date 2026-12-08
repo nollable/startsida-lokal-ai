@@ -36,8 +36,8 @@ function setupSearch() {
       if (searchText === '') {
         // Show all tiles when search is empty
         tile.style.display = '';
-      } else if (tileName.includes(searchText)) {
-        // Show matching tiles
+      } else if (tileName.toLowerCase().includes(searchText.toLowerCase())) {
+        // Show matching tiles (case-insensitive)
         tile.style.display = '';
       } else {
         // Hide non-matching tiles
@@ -52,10 +52,15 @@ function setupSearch() {
     
     const searchText = searchInput.value.trim();
     
+    // If search text is empty, do nothing
+    if (searchText === '') {
+      return;
+    }
+    
     // Count visible tiles
     const visibleTiles = Array.from(tiles).filter(tile => tile.style.display !== 'none');
     
-    if (searchText !== '' && visibleTiles.length === 1) {
+    if (visibleTiles.length === 1) {
       // If exactly one tile is visible, navigate to its href
       window.location.href = visibleTiles[0].href;
     } else {
