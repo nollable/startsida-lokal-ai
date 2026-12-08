@@ -5,5 +5,11 @@
   "chrome_url_overrides": {
     "newtab": "index.html"
   },
-  "host_permissions": ["https://opendata-download-metfcst.smhi.se/*"]
+  "host_permissions": [
+    "https://opendata-download-metfcst.smhi.se/*"
+  ],
+  "icons": {
+    "32": "logo/favicon-32.png",
+    "128": "logo/icon-128.png"
+  }
 }
