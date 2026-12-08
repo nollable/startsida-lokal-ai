@@ -168,6 +168,46 @@ function renderLinks(groups) {
     })
   })
 
+  // Add custom links after regular links
+  const customLinks = getCustomLinks()
+  customLinks.forEach(item => {
+    const link = document.createElement('a')
+    link.href = item.url
+    link.className = 'tile'
+
+    // Create tile-logo div
+    const tileLogo = document.createElement('div')
+    tileLogo.className = 'tile-logo'
+
+    // Create img element
+    const img = document.createElement('img')
+    img.alt = item.name
+
+    // For custom links without logo, use Google favicon
+    img.src = `https://www.google.com/s2/favicons?domain=${new URL(item.url).hostname}&sz=128`
+
+    // Handle image loading errors
+    img.onerror = function () {
+      this.src = 'logo/default.svg'
+      this.onerror = null
+    }
+
+    // Append img to tile-logo
+    tileLogo.appendChild(img)
+
+    // Create tile-name span
+    const tileName = document.createElement('span')
+    tileName.className = 'tile-name'
+    tileName.textContent = item.name
+
+    // Assemble the tile
+    link.appendChild(tileLogo)
+    link.appendChild(tileName)
+
+    // Add tile to tiles container
+    tilesContainer.appendChild(link)
+  })
+
   // Add tiles container directly to links container
   linksContainer.appendChild(tilesContainer)
 }
