@@ -95,11 +95,6 @@ const LINKS = [
         url: 'https://ebay.com',
         icon: 'fa-brands fa-ebay',
       },
-      {
-        name: 'PlusLED',
-        url: 'https://plusled.se',
-        icon: 'fa-solid fa-lightbulb',
-      },
     ],
   },
   {
