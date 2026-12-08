@@ -44,13 +44,33 @@ const CACHE_DURATION = 60 * 60 * 1000; // 60 minuter
 
 function updateWeatherUI(data) {
   if (data && data.length > 0) {
+    const weatherContainer = document.getElementById('weather');
+    // Töm containern
+    weatherContainer.textContent = '';
+    
     const current = data[0].data;
     const temp = Math.round(current.air_temperature);
     const code = current.symbol_code;
     const windSpeed = current.wind_speed;
     const symbolText = SYMBOLS[code] || "Okänd";
 
-    const forecast = data.slice(0, 6).map(post => {
+    // Skapa och lägg till weather-now
+    const nowDiv = document.createElement('div');
+    nowDiv.className = 'weather-now';
+    nowDiv.textContent = temp;
+    weatherContainer.appendChild(nowDiv);
+
+    // Skapa och lägg till weather-desc
+    const descDiv = document.createElement('div');
+    descDiv.className = 'weather-desc';
+    descDiv.textContent = `${symbolText}, ${windSpeed} m/s`;
+    weatherContainer.appendChild(descDiv);
+
+    // Skapa och lägg till weather-hours
+    const hoursDiv = document.createElement('div');
+    hoursDiv.className = 'weather-hours';
+    
+    data.slice(0, 6).forEach(post => {
       const date = new Date(post.time);
       const time = new Intl.DateTimeFormat('sv-SE', {
         timeZone: 'Europe/Stockholm',
@@ -61,10 +81,20 @@ function updateWeatherUI(data) {
       
       const fTemp = Math.round(post.data.air_temperature);
       const fRisk = Math.round(post.data.probability_of_precipitation);
-      return `${time}, ${fTemp}, ${fRisk}%`;
-    }).join('\n');
+      
+      const hourDiv = document.createElement('div');
+      hourDiv.className = 'weather-hour';
+      hourDiv.textContent = `${time}, ${fTemp}°, ${fRisk}%`;
+      hoursDiv.appendChild(hourDiv);
+    });
     
-    document.getElementById('weather').textContent = `${temp}\n${code} ${symbolText}, ${windSpeed} m/s\n${forecast}`;
+    weatherContainer.appendChild(hoursDiv);
+
+    // Skapa och lägg till weather-source
+    const sourceDiv = document.createElement('div');
+    sourceDiv.className = 'weather-source';
+    sourceDiv.textContent = "Källa: SMHI";
+    weatherContainer.appendChild(sourceDiv);
   }
 }
 
