@@ -23,7 +23,9 @@ function setupSearch() {
   const tiles = document.querySelectorAll('a.tile');
   
   // Set focus on search input when page loads
-  searchInput.focus();
+  setTimeout(() => {
+    searchInput.focus();
+  }, 10);
   
   // Handle live filtering
   searchInput.addEventListener('input', function() {
