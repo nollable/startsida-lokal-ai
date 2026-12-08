@@ -42,11 +42,20 @@ const SYMBOLS = {
 // Anropa när sidan laddas
 fetchWeather().then(data => {
   if (data && data.length > 0) {
-    const weatherData = data[0].data;
-    const temp = Math.round(weatherData.air_temperature);
-    const code = weatherData.symbol_code;
-    const windSpeed = weatherData.wind_speed;
-    const symbolText = SYMBOLS[code] || "Okänd";
-    document.getElementById('weather').textContent = `${temp}\n${code} ${symbolText}, ${windSpeed} m/s`;
+    const forecast = data.slice(0, 6).map(post => {
+      const date = new Date(post.time);
+      const time = new Intl.DateTimeFormat('sv-SE', {
+        timeZone: 'Europe/Stockholm',
+        hour: '2-digit',
+        minute: '2-digit',
+        hour12: false
+      }).format(date);
+      
+      const temp = Math.round(post.data.air_temperature);
+      const risk = Math.round(post.data.probability_of_precipitation);
+      return `${time}, ${temp}, ${risk}%`;
+    }).join('\n');
+    
+    document.getElementById('weather').textContent = forecast;
   }
 });
