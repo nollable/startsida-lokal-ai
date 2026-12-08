@@ -6,7 +6,6 @@ function updateClock() {
   clockElement.textContent = now.toLocaleTimeString('sv-SE', {
     hour: '2-digit',
     minute: '2-digit',
-    second: '2-digit',
   })
 
   // Update date (weekday, day, month)
