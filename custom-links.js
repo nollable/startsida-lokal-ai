@@ -17,3 +17,13 @@ function saveCustomLink(name, url) {
     console.error('Fel vid sparning av custom_link till localStorage:', error)
   }
 }
+
+function removeCustomLink(index) {
+  try {
+    const links = getCustomLinks()
+    links.splice(index, 1)
+    localStorage.setItem('custom_links', JSON.stringify(links))
+  } catch (error) {
+    console.error('Fel vid borttagning av custom_link från localStorage:', error)
+  }
+}
