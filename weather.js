@@ -63,29 +63,32 @@ function updateWeatherUI(data) {
 }
 
 // Anropa när sidan laddas
+let shouldFetch = true;
 try {
   const cached = localStorage.getItem(CACHE_KEY);
   if (cached) {
     const { timestamp, data } = JSON.parse(cached);
     if (Date.now() - timestamp < CACHE_DURATION) {
       updateWeatherUI(data);
-      return;
+      shouldFetch = false;
     }
   }
 } catch (e) {
   console.error("Ett fel uppstod vid läsning från localStorage:", e);
 }
 
-fetchWeather().then(data => {
-  if (data) {
-    try {
-      localStorage.setItem(CACHE_KEY, JSON.stringify({
-        timestamp: Date.now(),
-        data: data
-      }));
-    } catch (e) {
-      console.error("Ett fel uppstod vid skrivning till localStorage:", e);
+if (shouldFetch) {
+  fetchWeather().then(data => {
+    if (data) {
+      try {
+        localStorage.setItem(CACHE_KEY, JSON.stringify({
+          timestamp: Date.now(),
+          data: data
+        }));
+      } catch (e) {
+        console.error("Ett fel uppstod vid skrivning till localStorage:", e);
+      }
+      updateWeatherUI(data);
     }
-    updateWeatherUI(data);
-  }
-});
+  });
+}
