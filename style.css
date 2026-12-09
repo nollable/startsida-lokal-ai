@@ -1,12 +1,13 @@
 :root {
-  --bg: #111418;
-  --surface: rgba(27, 32, 39, 0.8); /* Gjorde ytan lite genomskinlig */
-  --text: #e6e9ee;
-  --muted: #8a93a0;
-  --accent: #6cb6ff;
-  --radius: 16px; /* Lite rundare för modern känsla */
-  --gap: 16px;
-  --glass-border: rgba(255, 255, 255, 0.05);
+  --bg: #0f1216;
+  --surface: rgba(30, 35, 45, 0.7);
+  --text: #f0f2f5;
+  --muted: #94a3b8;
+  --accent: #3b82f6;
+  --accent-glow: rgba(59, 130, 246, 0.4);
+  --radius: 20px;
+  --gap: 20px;
+  --glass-border: rgba(255, 255, 255, 0.08);
 }
 
 body {
@@ -26,11 +27,13 @@ body {
     sans-serif;
   margin: 0;
   min-height: 100vh;
-  background:
-    radial-gradient(circle at 50% 0%, #252d3a 0%, transparent 50%),
-    radial-gradient(circle at 100% 100%, #1a202c 0%, transparent 50%),
+  background: 
+    radial-gradient(at 0% 0%, rgba(59, 130, 246, 0.15) 0px, transparent 50%),
+    radial-gradient(at 100% 0%, rgba(139, 92, 246, 0.15) 0px, transparent 50%),
+    radial-gradient(at 100% 100%, rgba(236, 72, 153, 0.1) 0px, transparent 50%),
+    radial-gradient(at 0% 100%, rgba(20, 184, 166, 0.1) 0px, transparent 50%),
     var(--bg) fixed;
-  overflow-x: hidden; /* Förhindrar scroll på sidorna */
+  overflow-x: hidden;
 }
 
 #clock-area {
@@ -39,17 +42,20 @@ body {
 }
 
 #clock {
-  font-size: clamp(2.5rem, 10vw, 5rem); /* Responsiv textstorlek */
-  font-weight: bold;
-  letter-spacing: -2px;
+  font-size: clamp(2.5rem, 10vw, 5.5rem);
+  font-weight: 800;
+  letter-spacing: -0.03em;
   text-shadow:
-    0 2px 4px rgba(0, 0, 0, 0.6),
-    0 0 40px rgba(255, 255, 255, 0.08);
+    0 4px 12px rgba(0, 0, 0, 0.5),
+    0 0 30px rgba(255, 255, 255, 0.05);
 }
 
 #date {
   color: var(--muted);
-  font-size: clamp(1rem, 4vw, 1.5rem);
+  font-size: clamp(1rem, 3vw, 1.4rem);
+  font-weight: 400;
+  letter-spacing: 0.02em;
+  margin-top: 4px;
 }
 
 .search-wrapper {
@@ -89,13 +95,17 @@ body {
   padding: 16px 24px 16px 50px;
   box-sizing: border-box;
   font-size: 1.1rem;
-  transition: all 0.3s ease;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  backdrop-filter: blur(10px);
 }
 
 #search:focus {
   outline: none;
   border-color: var(--accent);
-  box-shadow: 0 0 15px rgba(108, 182, 255, 0.3);
+  background-color: rgba(30, 35, 45, 0.9);
+  box-shadow: 
+    0 0 0 4px rgba(59, 130, 246, 0.1),
+    0 10px 25px -5px rgba(0, 0, 0, 0.3);
 }
 
 /* DEN KRITISKA ÄNDRINGEN FÖR RESPONSIVITET */
@@ -127,7 +137,7 @@ body {
 
 .tile-logo {
   width: 100%;
-  aspect-ratio: 1 / 1; /* Square format känns mer som "Speed Dial" */
+  aspect-ratio: 1 / 1;
   border-radius: var(--radius);
   background-color: var(--surface);
   border: 1px solid var(--glass-border);
@@ -135,16 +145,20 @@ body {
   align-items: center;
   justify-content: center;
   overflow: hidden;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
-  backdrop-filter: blur(10px); /* Glassmorphism effekt */
-  transition: all 0.3s ease;
+  box-shadow: 
+    0 4px 6px -1px rgba(0, 0, 0, 0.1), 
+    0 2px 4px -1px rgba(0, 0, 0, 0.06),
+    0 10px 15px -3px rgba(0, 0, 0, 0.1);
+  backdrop-filter: blur(12px);
+  transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
 .tile-logo img {
-  width: 60%;
-  height: 60%;
+  width: 55%;
+  height: 55%;
   object-fit: contain;
-  filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.5));
+  filter: drop-shadow(0 8px 12px rgba(0, 0, 0, 0.3));
+  transition: transform 0.4s ease;
 }
 
 .tile-name {
@@ -165,19 +179,31 @@ body {
 
 /* Hover-effekter */
 .tile:hover .tile-logo {
-  transform: translateY(-5px);
+  transform: translateY(-8px) scale(1.02);
   border-color: var(--accent);
-  box-shadow: 0 8px 24px rgba(108, 182, 255, 0.2);
+  box-shadow: 
+    0 20px 25px -5px rgba(0, 0, 0, 0.2),
+    0 10px 10px -5px rgba(0, 0, 0, 0.1),
+    0 0 20px var(--accent-glow);
+}
+
+.tile:hover .tile-logo img {
+  transform: scale(1.1);
 }
 
 .tile:hover .tile-name {
   color: var(--text);
+  transform: translateY(2px);
+}
+
+.tile-name {
+  transition: all 0.3s ease;
 }
 
 /* Klick-effekt (Active) */
 .tile:active .tile-logo {
-  transform: translateY(0) scale(0.95);
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.6);
+  transform: translateY(0) scale(0.96);
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.2);
 }
 
 /* Fokus-tillgänglighet */
@@ -204,27 +230,34 @@ body {
 }
 
 #weather {
-  position: relative;
   position: fixed;
-  right: 20px;
-  bottom: 20px;
-  width: 240px;
-  padding: 14px 16px 10px;
+  right: 24px;
+  bottom: 24px;
+  width: 260px;
+  padding: 18px 20px;
   background: var(--surface);
-  backdrop-filter: blur(12px);
+  backdrop-filter: blur(16px);
   border: 1px solid var(--glass-border);
   border-radius: var(--radius);
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
-  font-size: 0.8rem;
-  opacity: 0.75;
-  transition: opacity 0.2s ease;
+  box-shadow: 
+    0 10px 15px -3px rgba(0, 0, 0, 0.3),
+    0 4px 6px -2px rgba(0, 0, 0, 0.2),
+    0 0 20px rgba(0, 0, 0, 0.1);
+  font-size: 0.85rem;
+  opacity: 0.85;
   z-index: 1000;
   display: grid;
   grid-template-columns: auto 1fr;
-  column-gap: 14px;
+  column-gap: 16px;
   align-items: center;
-  transition: all 0.3s ease;
-  cursor: pointer; /* Gör att man ser att den går att klicka på */
+  transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+  cursor: pointer;
+}
+
+#weather:hover {
+  opacity: 1;
+  transform: translateY(-4px);
+  box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.4);
 }
 
 #weather > * {
