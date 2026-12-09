@@ -54,7 +54,24 @@ body {
 #search-form {
   display: inline-block;
   width: 100%;
+}
+
+.search-input-wrapper {
+  position: relative;
+  width: 100%;
   max-width: 600px;
+  margin: 0 auto;
+}
+
+.search-icon {
+  position: absolute;
+  left: 20px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--muted);
+  pointer-events: none;
+  font-size: 1.2rem;
+  z-index: 1;
 }
 
 #search {
@@ -63,7 +80,7 @@ body {
   color: var(--text);
   border: 1px solid var(--glass-border);
   border-radius: var(--radius);
-  padding: 16px 24px;
+  padding: 16px 24px 16px 50px;
   box-sizing: border-box;
   font-size: 1.1rem;
   transition: all 0.3s ease;
