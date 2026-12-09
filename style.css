@@ -39,6 +39,7 @@ body {
   font-size: clamp(2.5rem, 10vw, 5rem); /* Responsiv textstorlek */
   font-weight: bold;
   letter-spacing: -2px;
+  text-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
 }
 
 #date {
