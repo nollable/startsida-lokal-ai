@@ -306,3 +306,32 @@ setInterval(updateClock, 1000)
 
 // Setup search functionality
 setupSearch()
+
+// Setup theme functionality
+setupTheme()
+
+function setupTheme() {
+  const themeSelect = document.getElementById('theme-select')
+  const body = document.body
+  const savedTheme = localStorage.getItem('selected-theme') || 'default'
+
+  // Applicera sparad tema
+  themeSelect.value = savedTheme
+  if (savedTheme !== 'default') {
+    body.classList.add(savedTheme)
+  }
+
+  // Lyssna på ändringar
+  themeSelect.addEventListener('change', (event) => {
+    const selectedTheme = event.target.value
+    localStorage.setItem('selected-theme', selectedTheme)
+
+    // Ta bort alla temaklasser
+    body.classList.remove('theme-ocean', 'theme-forest', 'theme-sunset')
+
+    // Lägg till den nya klassen om den inte är default
+    if (selectedTheme !== 'default') {
+      body.classList.add(selectedTheme)
+    }
+  })
+}
