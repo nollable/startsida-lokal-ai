@@ -282,7 +282,9 @@ body {
   max-height: 0;
   opacity: 0;
   overflow: hidden;
-  transition: max-height 0.4s ease, opacity 0.4s ease;
+  transition:
+    max-height 0.4s ease,
+    opacity 0.4s ease;
   margin-top: 8px;
   padding-top: 6px;
   border-top: 1px solid var(--glass-border);
@@ -460,5 +462,5 @@ body {
 }
 
 .tile-remove:hover {
-  background: #d9534f;
+  background: #702a28;
 }
