@@ -524,3 +524,28 @@ body {
 .tile-remove:hover {
   background: #702a28;
 }
+
+/* Teman */
+.theme-ocean {
+  --bg: #0a192f;
+  --grad-1: rgba(0, 119, 182, 0.2);
+  --grad-2: rgba(0, 180, 216, 0.2);
+  --grad-3: rgba(72, 202, 228, 0.1);
+  --grad-4: rgba(34, 211, 238, 0.1);
+}
+
+.theme-forest {
+  --bg: #061a14;
+  --grad-1: rgba(20, 83, 45, 0.2);
+  --grad-2: rgba(21, 128, 61, 0.2);
+  --grad-3: rgba(34, 197, 94, 0.1);
+  --grad-4: rgba(16, 185, 129, 0.1);
+}
+
+.theme-sunset {
+  --bg: #1a0f0f;
+  --grad-1: rgba(124, 58, 237, 0.15);
+  --grad-2: rgba(236, 72, 153, 0.2);
+  --grad-3: rgba(249, 115, 22, 0.2);
+  --grad-4: rgba(244, 63, 94, 0.1);
+}
