@@ -101,6 +101,15 @@ function getWeatherIcon(code) {
   }
 }
 
+function feelsLike(tempC, windMs) {
+  const V = windMs * 3.6; // km/h
+  if (tempC > 10 || V < 4.8) {
+    return tempC;
+  }
+  const feels = 13.12 + 0.6215 * tempC - 11.37 * Math.pow(V, 0.16) + 0.3965 * tempC * Math.pow(V, 0.16);
+  return feels;
+}
+
 const CACHE_KEY = 'weather_cache'
 const CACHE_DURATION = 60 * 60 * 1000 // 60 minuter
 
@@ -212,7 +221,14 @@ function updateWeatherUI(data, timestamp) {
     // 3. Skapa och lägg till weather-desc
     const descDiv = document.createElement('div')
     descDiv.className = 'weather-desc'
-    descDiv.innerHTML = `<i class="fa-solid ${getWeatherIcon(code)}" style="margin-right:5px; font-size:1.1rem; color:var(--accent)"></i> ${symbolText} ${windSpeed} m/s`
+    
+    let feelsLikeText = '';
+    const feels = feelsLike(temp, windSpeed);
+    if (Math.abs(feels - temp) >= 1) {
+      feelsLikeText = ` (känns som ${Math.round(feels)}°)`
+    }
+    
+    descDiv.innerHTML = `<i class="fa-solid ${getWeatherIcon(code)}" style="margin-right:5px; font-size:1.1rem; color:var(--accent)"></i> ${symbolText} ${windSpeed} m/s${feelsLikeText}`
     weatherContainer.appendChild(descDiv)
 
     // 4. Skapa och lägg till uppdaterad-tid
