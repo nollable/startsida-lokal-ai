@@ -62,10 +62,12 @@ Jag ville svara på en fråga: hur långt kommer man med lokala modeller om man 
 | Kortkommando | `/` hoppar till sökfältet |
 | Speed dial | Länkarna i `links.js` visas som rutor med logga. Saknas loggan hämtas sajtens favicon, och går ingen bild att ladda visas `logo/default.svg` |
 | Egna länkar | Plus-rutan öppnar ett formulär för namn och adress. `https://` läggs till automatiskt. Egna länkar har ett kryss för att ta bort dem |
-| Väderwidget | Plats, temperatur, väder och vind från SMHI. Klicka för att fälla ut kommande timmar och fem dagars min/max |
-| Uppdatera väder | En diskret knapp i widgetens hörn hämtar ny prognos, och widgeten visar när datan senast hämtades |
-| Cache | Väderdatan sparas i `localStorage` i 60 minuter, så SMHI inte anropas vid varje sidladdning |
-| Felhantering | Visar "Väder ej tillgängligt" om hämtningen misslyckas |
+| Väderwidget | Plats, temperatur, väder, vind och "känns som" från SMHI. Klicka, eller tryck Enter/Mellanslag, för att fälla ut kommande timmar och fem dagars min/max |
+| Plats | Tar positionen från webbläsaren om du tillåter det och hämtar ortnamnet från BigDataCloud. Annars används standardplatsen i `weather-config.js` |
+| Uppdatera väder | "Uppdaterad 08:40" längst ned i den utfällda delen hämtar ny prognos. Widgeten uppdaterar sig också själv var 30:e minut, när fliken blir synlig igen och när datorn kommer online. Är datan äldre än två timmar blir texten gul |
+| Tider som följer klockan | Från minut 40 räknas nästa hel timme som "Nu", och timlistan flyttar sig med klockan utan ny hämtning |
+| Cache | Väderdatan sparas per plats i `localStorage` i 30 minuter, så SMHI inte anropas vid varje sidladdning |
+| Felhantering | En misslyckad hämtning behåller det som redan visas. "Väder ej tillgängligt" visas bara om ingen data finns alls |
 | Ny flik | `manifest.json` gör att sidan kan laddas som webbläsartillägg och ersätta ny flik |
 
 <details>
@@ -184,8 +186,14 @@ git clone https://github.com/nollable/startsida-lokal-ai.git
 - Fasta länkar ligger i `links.js`. Varje länk har `name`, `url` och valfritt `logo` och `bg`.
 - Egna länkar lägger du till direkt på sidan med plus-rutan.
 - Privata adresser (till exempel en IP i ditt hemnätverk) lägger du i `links.private.js`, som git ignorerar. Där skriver du över adressen för en länk i `links.js` efter namn, så den aldrig hamnar på GitHub.
-- Platsnamnet är `LOCATION_NAME` högst upp i `weather.js`.
-- Koordinaterna sitter i URL:en i `fetchWeather()` (`lon/18.07/lat/59.33`).
+- Vädret följer webbläsarens position om du tillåter platsåtkomst. Nekar du, eller om positionen ligger utanför SMHI:s prognos, används standardplatsen i `weather-config.js` (`useGeolocation: false` stänger av positionen helt).
+- En egen standardplats lägger du i `weather-config.private.js`, som git ignorerar. Där skriver du över värdena i `weather-config.js`, till exempel:
+
+```js
+WEATHER_CONFIG.name = 'Solna'
+WEATHER_CONFIG.lat = 59.36
+WEATHER_CONFIG.lon = 18.00
+```
 
 > [!TIP]
 > Koordinaterna hittar du genom att högerklicka på en plats i Google Maps. SMHI:s prognos täcker ungefär Norden och Baltikum.
@@ -222,24 +230,25 @@ sequenceDiagram
     participant SMHI as SMHI API
 
     Sida->>W: initWeather()
-    W->>LS: getItem('weather_cache')
-    alt Cachen är yngre än 60 minuter
+    Note over W: resolveLocation(): webbläsarens position eller WEATHER_CONFIG
+    W->>LS: getItem('weather_cache_<lat>_<lon>')
+    alt Cachen är yngre än 30 minuter
         rect rgba(46, 160, 67, 0.2)
         LS-->>W: sparad prognos
-        W->>W: updateWeatherUI(data, timestamp)
+        W->>W: renderWeather(data)
         end
     else Ingen giltig cache
-        W->>SMHI: fetchWeather()
+        W->>SMHI: fetchSmhi(plats)
         alt Prognos hämtad
             rect rgba(46, 160, 67, 0.2)
             SMHI-->>W: timeSeries
-            W->>LS: setItem('weather_cache')
-            W->>W: updateWeatherUI(data, timestamp)
+            W->>LS: setItem('weather_cache_<lat>_<lon>')
+            W->>W: renderWeather(data)
             end
         else Hämtningen misslyckades
             rect rgba(218, 54, 51, 0.2)
             SMHI--)W: fel
-            Note over W: catch i fetchWeather()
+            Note over W: äldre cache eller standardplatsen, annars
             W->>Sida: "Väder ej tillgängligt"
             end
         end
@@ -255,7 +264,7 @@ sequenceDiagram
 | Röd ruta | Det gick fel |
 | `alt` / `else` | Fungerar som if/else, bara en av rutorna händer |
 
-`updateWeatherUI()` bygger widgeten och anropar `getDailyForecast()`, som grupperar prognosen per dag i svensk tid och räknar ut min och max.
+`buildWeatherWidget()` bygger widgeten en gång. `renderWeather()` byter sedan bara texter och ikoner, och anropar `getDailyForecast()`, som grupperar prognosen per dag i svensk tid och räknar ut min och max.
 
 <p align="right"><a href="#readme-top">Till toppen ↑</a></p>
 
@@ -268,7 +277,8 @@ startsida-lokal-ai/
 ├── app.js              # Klocka, sök, kortkommandon, länkrutor och formuläret
 ├── links.js            # Mina fasta länkar (ändras aldrig av modellen)
 ├── custom-links.js     # Läser, sparar och tar bort egna länkar i localStorage
-├── weather.js          # Väderwidgeten: hämtning, cache och rendering
+├── weather.js          # Väderwidgeten: plats, hämtning, cache och rendering
+├── weather-config.js   # Standardplats för vädret (skrivs över av weather-config.private.js)
 ├── favicon.svg         # Sidans ikon
 ├── manifest.json       # Gör sidan till ett tillägg som ersätter ny flik
 ├── logo/               # Loggor till länkrutorna och tilläggets ikoner
