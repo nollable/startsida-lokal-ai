@@ -2,4 +2,5 @@
 .claude/
 .github/modernize/
 links.private.js
+weather-config.private.js
 _task-*.md

@@ -1,0 +1,1 @@
+const WEATHER_CONFIG = { name: 'Stockholm', lat: 59.33, lon: 18.07, useGeolocation: true }
