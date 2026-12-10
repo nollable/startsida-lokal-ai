@@ -566,6 +566,19 @@ body {
   opacity: 1;
 }
 
+.weather-update-btn.is-loading {
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
 .weather-source {
   margin-top: 6px;
   font-size: 0.6rem;

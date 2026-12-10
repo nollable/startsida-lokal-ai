@@ -38,6 +38,11 @@ async function refreshWeather() {
   }
 }
 
+// Starta automatisk uppdatering var 30:e minut
+setInterval(() => {
+  refreshWeather()
+}, 30 * 60 * 1000)
+
 const SYMBOLS = {
   1: 'Klart',
   2: 'Lätt molnighet',
@@ -251,7 +256,12 @@ function updateWeatherUI(data, timestamp) {
     updateButton.title = 'Uppdatera väder'
     updateButton.onclick = function(event) {
       event.stopPropagation();
-      refreshWeather()
+      // Lägg till laddningsklass
+      updateButton.classList.add('is-loading');
+      refreshWeather().finally(() => {
+        // Ta bort laddningsklass när uppdatering är klar
+        updateButton.classList.remove('is-loading');
+      })
     }
     weatherContainer.appendChild(updateButton)
 
