@@ -307,31 +307,93 @@ setInterval(updateClock, 1000)
 // Setup search functionality
 setupSearch()
 
-// Setup theme functionality
-setupTheme()
+
+// Teman: id = CSS-klass, bg/accent används bara till färgplupparna i menyn
+const THEMES = [
+  { id: 'default', name: 'Standard', bg: '#111418', accent: '#6cb6ff' },
+  { id: 'theme-graphite', name: 'Grafit', bg: '#000000', accent: '#d4d4d4' },
+  { id: 'theme-ocean', name: 'Ocean', bg: '#0a192f', accent: '#22d3ee' },
+  { id: 'theme-forest', name: 'Skog', bg: '#061a14', accent: '#4ade80' },
+  { id: 'theme-sunset', name: 'Solnedgång', bg: '#1a0f0f', accent: '#fb923c' },
+  { id: 'theme-aurora', name: 'Norrsken', bg: '#050b14', accent: '#5eead4' },
+  { id: 'theme-synthwave', name: 'Synthwave', bg: '#12061f', accent: '#f472b6' },
+  { id: 'theme-matrix', name: 'Matrix', bg: '#000000', accent: '#22c55e' },
+  { id: 'theme-coffee', name: 'Kaffe', bg: '#17110d', accent: '#d4a373' },
+]
 
 function setupTheme() {
-  const themeSelect = document.getElementById('theme-select')
   const body = document.body
-  const savedTheme = localStorage.getItem('selected-theme') || 'default'
+  const button = document.getElementById('theme-button')
+  const menu = document.getElementById('theme-menu')
+  const nameLabel = document.getElementById('theme-name')
+  let current = localStorage.getItem('selected-theme') || 'default'
+  if (!THEMES.some((t) => t.id === current)) current = 'default'
 
-  // Applicera sparad tema
-  themeSelect.value = savedTheme
-  if (savedTheme !== 'default') {
-    body.classList.add(savedTheme)
+  function apply(id) {
+    body.classList.remove(...[...body.classList].filter((c) => c.startsWith('theme-')))
+    if (id !== 'default') body.classList.add(id)
   }
 
-  // Lyssna på ändringar
-  themeSelect.addEventListener('change', (event) => {
-    const selectedTheme = event.target.value
-    localStorage.setItem('selected-theme', selectedTheme)
+  function setOpen(open) {
+    menu.classList.toggle('is-open', open)
+    button.setAttribute('aria-expanded', String(open))
+    if (!open) apply(current) // avbryt eventuell förhandsvisning
+  }
 
-    // Ta bort alla temaklasser
-    body.classList.remove('theme-ocean', 'theme-forest', 'theme-sunset')
+  function select(id) {
+    current = id
+    localStorage.setItem('selected-theme', id)
+    nameLabel.textContent = THEMES.find((t) => t.id === id).name
+    menu.querySelectorAll('.theme-option').forEach((el) => {
+      el.classList.toggle('is-active', el.dataset.theme === id)
+    })
+    apply(id)
+  }
 
-    // Lägg till den nya klassen om den inte är default
-    if (selectedTheme !== 'default') {
-      body.classList.add(selectedTheme)
+  // Bygg menyn
+  THEMES.forEach((theme) => {
+    const option = document.createElement('button')
+    option.type = 'button'
+    option.className = 'theme-option'
+    option.dataset.theme = theme.id
+    option.setAttribute('role', 'menuitem')
+
+    const swatch = document.createElement('span')
+    swatch.className = 'theme-swatch'
+    swatch.style.background = `radial-gradient(circle at 30% 30%, ${theme.accent} 0%, ${theme.bg} 75%)`
+
+    const label = document.createElement('span')
+    label.textContent = theme.name
+
+    option.append(swatch, label)
+    // Förhandsvisa temat när man håller musen över
+    option.addEventListener('mouseenter', () => apply(theme.id))
+    option.addEventListener('mouseleave', () => apply(current))
+    option.addEventListener('click', () => {
+      select(theme.id)
+      setOpen(false)
+    })
+    menu.appendChild(option)
+  })
+
+  button.addEventListener('click', (event) => {
+    event.stopPropagation()
+    setOpen(!menu.classList.contains('is-open'))
+  })
+
+  document.addEventListener('click', (event) => {
+    if (!menu.contains(event.target)) setOpen(false)
+  })
+
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' && menu.classList.contains('is-open')) {
+      setOpen(false)
+      button.focus()
     }
   })
+
+  select(current)
 }
+
+// Setup theme functionality
+setupTheme()

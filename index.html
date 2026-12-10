@@ -13,13 +13,13 @@
     <header id="clock-area">
       <div id="clock"></div>
       <div id="date"></div>
-      <div class="theme-selector">
-        <select id="theme-select">
-          <option value="default">Standard</option>
-          <option value="theme-ocean">Ocean</option>
-          <option value="theme-forest">Skog</option>
-          <option value="theme-sunset">Solnedgång</option>
-        </select>
+      <div class="theme-picker">
+        <button id="theme-button" type="button" aria-haspopup="true" aria-expanded="false">
+          <i class="fa-solid fa-palette"></i>
+          <span id="theme-name">Standard</span>
+          <i class="fa-solid fa-chevron-down theme-chevron"></i>
+        </button>
+        <div id="theme-menu" role="menu"></div>
       </div>
     </header>
     <div id="weather"></div>

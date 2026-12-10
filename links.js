@@ -11,7 +11,7 @@ const LINKS = [
       },
       {
         name: 'Grafana',
-        url: 'http://grafana.lan',
+        url: 'http://grafana.com',
         icon: 'fa-solid fa-chart-line',
       },
       {

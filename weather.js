@@ -42,9 +42,12 @@ async function refreshWeather() {
 }
 
 // Starta automatisk uppdatering var 30:e minut
-setInterval(() => {
-  refreshWeather()
-}, 30 * 60 * 1000)
+setInterval(
+  () => {
+    refreshWeather()
+  },
+  30 * 60 * 1000
+)
 
 const SYMBOLS = {
   1: 'Klart',
@@ -78,13 +81,17 @@ const SYMBOLS = {
 
 function getWeatherIcon(code) {
   switch (code) {
-    case 1: return 'fa-sun';
+    case 1:
+      return 'fa-sun'
     case 2:
-    case 3: return 'fa-cloud-sun';
+    case 3:
+      return 'fa-cloud-sun'
     case 4:
     case 5:
-    case 6: return 'fa-cloud';
-    case 7: return 'fa-smog';
+    case 6:
+      return 'fa-cloud'
+    case 7:
+      return 'fa-smog'
     case 8:
     case 12:
     case 13:
@@ -92,30 +99,39 @@ function getWeatherIcon(code) {
     case 18:
     case 22:
     case 23:
-    case 24: return 'fa-cloud-rain';
+    case 24:
+      return 'fa-cloud-rain'
     case 9:
     case 10:
     case 19:
-    case 20: return 'fa-cloud-showers-heavy';
+    case 20:
+      return 'fa-cloud-showers-heavy'
     case 11:
-    case 21: return 'fa-cloud-bolt';
+    case 21:
+      return 'fa-cloud-bolt'
     case 15:
     case 16:
     case 17:
     case 25:
     case 26:
-    case 27: return 'fa-snowflake';
-    default: return 'fa-cloud';
+    case 27:
+      return 'fa-snowflake'
+    default:
+      return 'fa-cloud'
   }
 }
 
 function feelsLike(tempC, windMs) {
-  const V = windMs * 3.6; // km/h
+  const V = windMs * 3.6 // km/h
   if (tempC > 10 || V < 4.8) {
-    return tempC;
+    return tempC
   }
-  const feels = 13.12 + 0.6215 * tempC - 11.37 * Math.pow(V, 0.16) + 0.3965 * tempC * Math.pow(V, 0.16);
-  return feels;
+  const feels =
+    13.12 +
+    0.6215 * tempC -
+    11.37 * Math.pow(V, 0.16) +
+    0.3965 * tempC * Math.pow(V, 0.16)
+  return feels
 }
 
 const CACHE_KEY = 'weather_cache'
@@ -124,68 +140,76 @@ const CACHE_DURATION = 60 * 60 * 1000 // 60 minuter
 function getDailyForecast(timeSeries) {
   // Gruppera posterna per dag (använd svensk tidzon)
   const dailyData = {}
-  
+
   timeSeries.forEach(post => {
     const date = new Date(post.time)
     // Konvertera till svensk tidzon för att få rätt datum
-    const swedishDate = new Date(date.toLocaleString("sv-SE", {timeZone: "Europe/Stockholm"}))
-    const dateStr = swedishDate.toLocaleDateString('sv-SE', { timeZone: 'Europe/Stockholm' })
-    
+    const swedishDate = new Date(
+      date.toLocaleString('sv-SE', { timeZone: 'Europe/Stockholm' })
+    )
+    const dateStr = swedishDate.toLocaleDateString('sv-SE', {
+      timeZone: 'Europe/Stockholm',
+    })
+
     if (!dailyData[dateStr]) {
       dailyData[dateStr] = []
     }
     dailyData[dateStr].push(post)
   })
-  
+
   // Få de närmaste 5 dagarna (inklusive idag)
   const today = new Date()
   today.setHours(0, 0, 0, 0)
   const days = []
-  
+
   for (let i = 0; i < 5; i++) {
     const date = new Date(today)
     date.setDate(today.getDate() + i)
-    const dateStr = date.toLocaleDateString('sv-SE', { timeZone: 'Europe/Stockholm' })
-    
+    const dateStr = date.toLocaleDateString('sv-SE', {
+      timeZone: 'Europe/Stockholm',
+    })
+
     if (dailyData[dateStr]) {
       // Hitta min/max temperatur
       let minTemp = Infinity
       let maxTemp = -Infinity
       let symbol = null
-      
+
       dailyData[dateStr].forEach(post => {
         const temp = post.data.air_temperature
         if (temp < minTemp) minTemp = temp
         if (temp > maxTemp) maxTemp = temp
-        
+
         // Om detta är närmast 12:00 svensk tid, använd symbolen
         const postDate = new Date(post.time)
-        const swedishPostTime = new Date(postDate.toLocaleString("sv-SE", {timeZone: "Europe/Stockholm"}))
+        const swedishPostTime = new Date(
+          postDate.toLocaleString('sv-SE', { timeZone: 'Europe/Stockholm' })
+        )
         if (swedishPostTime.getHours() === 12) {
           symbol = post.data.symbol_code
         }
       })
-      
+
       // Om ingen post är klockan 12, använd den första posten
       if (symbol === null && dailyData[dateStr].length > 0) {
         symbol = dailyData[dateStr][0].data.symbol_code
       }
-      
+
       // Formatera veckodag
-      const dayName = new Date(dateStr).toLocaleDateString('sv-SE', { 
-        weekday: 'short', 
-        timeZone: 'Europe/Stockholm' 
+      const dayName = new Date(dateStr).toLocaleDateString('sv-SE', {
+        weekday: 'short',
+        timeZone: 'Europe/Stockholm',
       })
-      
+
       days.push({
         day: dayName,
         min: Math.round(minTemp),
         max: Math.round(maxTemp),
-        symbol: symbol
+        symbol: symbol,
       })
     }
   }
-  
+
   return days
 }
 
@@ -197,7 +221,7 @@ function updateWeatherUI(data, timestamp) {
     // Hitta index för den post som är närmast nuvarande tid (minus 30 minuter)
     const now = new Date()
     const thirtyMinutesAgo = new Date(now.getTime() - 30 * 60 * 1000)
-    
+
     let currentIndex = 0
     for (let i = 0; i < data.length; i++) {
       const postTime = new Date(data[i].time)
@@ -232,24 +256,26 @@ function updateWeatherUI(data, timestamp) {
     // 3. Skapa och lägg till weather-desc
     const descDiv = document.createElement('div')
     descDiv.className = 'weather-desc'
-    
-    let feelsLikeText = '';
-    const feels = feelsLike(temp, windSpeed);
+
+    let feelsLikeText = ''
+    const feels = feelsLike(temp, windSpeed)
     if (Math.abs(feels - temp) >= 1) {
       feelsLikeText = ` (känns som ${Math.round(feels)}°)`
     }
-    
-    descDiv.innerHTML = `<i class="fa-solid ${getWeatherIcon(code)}" style="margin-right:5px; font-size:1.1rem; color:var(--accent)"></i> ${symbolText} vind ${windSpeed} m/s${feelsLikeText}`
+
+    descDiv.innerHTML = `<i class="fa-solid ${getWeatherIcon(code)}" style="margin-right:5px; font-size:1.1rem; color:var(--accent)"></i> ${symbolText} · vind ${windSpeed} m/s${feelsLikeText}`
     weatherContainer.appendChild(descDiv)
 
     // 4. Skapa och lägg till uppdaterad-tid
     const updatedDiv = document.createElement('div')
     updatedDiv.className = 'weather-updated'
-    updatedDiv.textContent = 'Uppdaterad: ' + new Date(timestamp).toLocaleTimeString('sv-SE', {
-      hour: '2-digit',
-      minute: '2-digit',
-      timeZone: 'Europe/Stockholm'
-    })
+    updatedDiv.textContent =
+      'Uppdaterad: ' +
+      new Date(timestamp).toLocaleTimeString('sv-SE', {
+        hour: '2-digit',
+        minute: '2-digit',
+        timeZone: 'Europe/Stockholm',
+      })
     weatherContainer.appendChild(updatedDiv)
 
     // 5. Skapa och lägg till uppdatera-knapp
@@ -257,13 +283,13 @@ function updateWeatherUI(data, timestamp) {
     updateButton.className = 'weather-update-btn'
     updateButton.innerHTML = '<i class="fas fa-rotate-right"></i>'
     updateButton.title = 'Uppdatera väder'
-    updateButton.onclick = function(event) {
-      event.stopPropagation();
+    updateButton.onclick = function (event) {
+      event.stopPropagation()
       // Lägg till laddningsklass
-      updateButton.classList.add('is-loading');
+      updateButton.classList.add('is-loading')
       refreshWeather().finally(() => {
         // Ta bort laddningsklass när uppdatering är klar
-        updateButton.classList.remove('is-loading');
+        updateButton.classList.remove('is-loading')
       })
     }
     weatherContainer.appendChild(updateButton)
@@ -309,22 +335,22 @@ function updateWeatherUI(data, timestamp) {
     const dailyForecast = getDailyForecast(data)
     const daysContainer = document.createElement('div')
     daysContainer.className = 'weather-days'
-  
+
     dailyForecast.forEach(day => {
       const dayDiv = document.createElement('div')
       dayDiv.className = 'weather-day'
-    
+
       const symbolText = SYMBOLS[day.symbol] || 'Okänd'
-    
+
       dayDiv.innerHTML = `
         <span class="w-day">${day.day}</span>
         <span class="w-symbol"><i class="fa-solid ${getWeatherIcon(day.symbol)}"></i> ${symbolText}</span>
         <span class="w-temp">${day.min}° / ${day.max}°</span>
       `
-    
+
       daysContainer.appendChild(dayDiv)
     })
-  
+
     // Lägg till dagarna efter timmarna men innan källan
     const sourceDiv = document.createElement('div')
     sourceDiv.className = 'weather-source'
@@ -339,7 +365,7 @@ function updateWeatherUI(data, timestamp) {
     weatherDetails.appendChild(hoursDiv)
     weatherDetails.appendChild(daysContainer)
     weatherDetails.appendChild(sourceDiv)
-  
+
     // Lägg till containern i vädercontainern
     weatherContainer.appendChild(weatherDetails)
 
