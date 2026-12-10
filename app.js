@@ -237,11 +237,6 @@ function renderLinks(groups) {
   linksContainer.appendChild(tilesContainer)
 }
 
-// Toggle weather details visibility
-document.getElementById('weather').addEventListener('click', function () {
-  this.classList.toggle('is-expanded')
-})
-
 // Call the function with the global LINKS variable
 renderLinks(LINKS)
 

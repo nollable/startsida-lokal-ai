@@ -372,7 +372,7 @@ body {
   right: 24px;
   bottom: 24px;
   width: 260px;
-  padding: 18px 20px;
+  padding: 14px 20px 24px;
   background: var(--surface);
   backdrop-filter: blur(16px);
   border: 1px solid var(--glass-border);
@@ -384,47 +384,58 @@ body {
   font-size: 0.85rem;
   opacity: 0.85;
   z-index: 1000;
-  display: grid;
-  grid-template-columns: auto 1fr;
-  column-gap: 16px;
-  align-items: center;
-  transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+  transition:
+    opacity 0.3s ease,
+    transform 0.3s ease,
+    box-shadow 0.3s ease;
   cursor: pointer;
 }
 
+#weather:empty {
+  display: none;
+}
+
+/* Tunn CSS-pil längst ned */
 #weather::after {
-  content: '\f078';
-  font-family: 'Font Awesome 6 Free';
+  content: '';
   position: absolute;
-  bottom: 10px;
+  bottom: 9px;
   left: 50%;
-  transform: translateX(-50%);
-  color: var(--muted);
-  font-size: 0.7rem;
-  transition: transform 0.3s ease;
+  width: 8px;
+  height: 8px;
+  border-right: 1.5px solid var(--muted);
+  border-bottom: 1.5px solid var(--muted);
+  transform: translateX(-50%) rotate(45deg);
+  opacity: 0.4;
+  transition:
+    transform 0.35s ease,
+    opacity 0.2s ease;
+}
+
+#weather:empty::after {
+  content: none;
+}
+
+#weather:hover::after,
+#weather:focus-visible::after {
+  opacity: 1;
 }
 
 #weather.is-expanded::after {
-  transform: translateX(-50%) rotate(180deg);
+  bottom: 6px;
+  transform: translateX(-50%) rotate(225deg);
 }
 
-#weather:hover {
+#weather:hover,
+#weather:focus-visible {
   opacity: 1;
   transform: translateY(-4px);
   box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.4);
 }
 
-#weather > * {
-  grid-column: 1 / -1;
-}
-
-#weather > .weather-now,
-#weather > .weather-desc {
-  grid-column: auto;
-}
-
-#weather:hover {
-  opacity: 1;
+#weather:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
 }
 
 .weather-location {
@@ -433,22 +444,91 @@ body {
   color: var(--accent);
   text-transform: uppercase;
   letter-spacing: 1px;
+  margin-bottom: 2px;
+}
+
+.weather-main {
+  display: flex;
+  align-items: center;
+  gap: 14px;
 }
 
 .weather-now {
   font-size: 2rem;
   font-weight: 800;
   line-height: 1.1;
+  white-space: nowrap;
 }
 
 .weather-now.is-cold {
   color: #7dd3fc;
 }
 
+.weather-summary {
+  min-width: 0;
+  line-height: 1.35;
+}
+
 .weather-desc {
+  color: var(--text);
+  font-size: 0.9rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.weather-icon {
+  margin-right: 6px;
+  color: var(--accent);
+}
+
+.weather-meta {
   color: var(--muted);
-  font-size: 0.95rem;
-  line-height: 1.3;
+  font-size: 0.72rem;
+}
+
+.weather-wind,
+.weather-feels {
+  white-space: nowrap;
+}
+
+.weather-feels::before {
+  content: '·';
+  margin: 0 4px;
+}
+
+/* Kort övertoning när ett värde ändras */
+.is-updated {
+  animation: weatherValueFlash 0.3s ease-out;
+}
+
+@keyframes weatherValueFlash {
+  from {
+    opacity: 0.6;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* Utfällning: grid-rader 0fr → 1fr */
+.weather-details {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition:
+    grid-template-rows 0.35s ease,
+    opacity 0.35s ease;
+}
+
+#weather.is-expanded .weather-details {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+
+.weather-details-inner {
+  overflow: hidden;
+  min-height: 0;
 }
 
 .weather-hours {
@@ -463,12 +543,19 @@ body {
   display: flex;
   flex-direction: column;
   align-items: center;
+  gap: 2px;
   line-height: 1.3;
 }
 
 .w-time {
   font-size: 0.65rem;
   color: var(--muted);
+}
+
+.w-icon {
+  font-size: 0.75rem;
+  color: var(--accent);
+  opacity: 0.8;
 }
 
 .w-temp {
@@ -482,36 +569,15 @@ body {
   color: var(--muted);
 }
 
-.w-precip i {
-  display: none;
-}
-
 .weather-days {
   margin-top: 8px;
   padding-top: 6px;
   border-top: 1px solid var(--glass-border);
 }
 
-.weather-details {
-  max-height: 0;
-  opacity: 0;
-  overflow: hidden;
-  transition:
-    max-height 0.4s ease,
-    opacity 0.4s ease;
-  margin-top: 8px;
-  padding-top: 6px;
-  border-top: 1px solid var(--glass-border);
-}
-
-#weather.is-expanded .weather-details {
-  max-height: 1000px;
-  opacity: 1;
-}
-
 .weather-day {
   display: grid;
-  grid-template-columns: 32px 1fr auto;
+  grid-template-columns: 36px 1fr auto;
   align-items: center;
   padding: 2px 0;
   font-size: 0.75rem;
@@ -528,7 +594,7 @@ body {
   text-overflow: ellipsis;
 }
 
-.weather-day .w-symbol i {
+.weather-day .w-day-icon {
   margin-right: 4px;
 }
 
@@ -538,35 +604,52 @@ body {
   padding-left: 8px;
 }
 
-.weather-updated {
-  margin-top: 4px;
-  font-size: 0.6rem;
+/* Raden "Uppdaterad 08:40 · SMHI" */
+.weather-footer {
+  margin-top: 8px;
+  font-size: 0.65rem;
   color: var(--muted);
   text-align: right;
-  opacity: 0.6;
 }
 
-.weather-update-btn {
-  position: absolute;
-  top: 10px;
-  right: 10px;
-  margin-top: 0;
-  padding: 2px;
+.weather-refresh {
+  padding: 0;
   background: none;
   border: none;
-  color: var(--muted);
-  font-size: 0.7rem;
-  opacity: 0.5;
+  font: inherit;
+  color: inherit;
   cursor: pointer;
-  transition: all 0.2s ease;
-  text-align: right;
+  opacity: 0.7;
+  transition:
+    opacity 0.2s ease,
+    color 0.2s ease;
 }
 
-.weather-update-btn:hover {
+.weather-refresh:hover,
+.weather-refresh:focus-visible {
+  opacity: 1;
+  color: var(--text);
+}
+
+.weather-refresh.is-stale {
+  color: #fbbf24;
   opacity: 1;
 }
 
-.weather-update-btn.is-loading {
+.weather-refresh-icon {
+  display: inline-block;
+  margin-left: 3px;
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+
+.weather-refresh:hover .weather-refresh-icon,
+.weather-refresh:focus-visible .weather-refresh-icon,
+.weather-refresh.is-loading .weather-refresh-icon {
+  opacity: 1;
+}
+
+.weather-refresh.is-loading .weather-refresh-icon {
   animation: spin 1s linear infinite;
 }
 
@@ -580,11 +663,12 @@ body {
 }
 
 .weather-source {
-  margin-top: 6px;
-  font-size: 0.6rem;
-  color: var(--muted);
-  text-align: right;
-  opacity: 0.6;
+  opacity: 0.7;
+}
+
+.weather-source::before {
+  content: '·';
+  margin: 0 4px;
 }
 
 @media (max-width: 900px) {
