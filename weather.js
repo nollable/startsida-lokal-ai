@@ -214,17 +214,22 @@ function getPosition() {
   })
 }
 
+// "Danderyds kommun" -> "Danderyd", "Solna kommun" -> "Solna"
+function shortPlaceName(name) {
+  return name.replace(/s? kommun$/i, '')
+}
+
 async function getPlaceName(lat, lon) {
   const key = PLACE_CACHE_PREFIX + `${lat.toFixed(2)}_${lon.toFixed(2)}`
   const cached = storageGet(key)
-  if (cached) return cached
+  if (cached) return shortPlaceName(cached)
 
   try {
     const url = `https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${lat}&longitude=${lon}&localityLanguage=sv`
     const response = await fetch(url)
     if (!response.ok) throw new Error(`HTTP ${response.status}`)
     const json = await response.json()
-    const name = json.locality || json.city || 'Min plats'
+    const name = shortPlaceName(json.locality || json.city || 'Min plats')
     storageSet(key, name)
     return name
   } catch (e) {
