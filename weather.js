@@ -215,6 +215,9 @@ function updateWeatherUI(data, timestamp) {
     // 2. Skapa och lägg till weather-now (Temperaturen med gradertecken)
     const nowDiv = document.createElement('div')
     nowDiv.className = 'weather-now'
+    if (temp < 0) {
+      nowDiv.classList.add('is-cold')
+    }
     nowDiv.textContent = temp + '°' // Här lades gradertecknet till
     weatherContainer.appendChild(nowDiv)
 

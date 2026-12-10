@@ -392,6 +392,22 @@ body {
   cursor: pointer;
 }
 
+#weather::after {
+  content: '\f078';
+  font-family: 'Font Awesome 6 Free';
+  position: absolute;
+  bottom: 10px;
+  left: 50%;
+  transform: translateX(-50%);
+  color: var(--muted);
+  font-size: 0.7rem;
+  transition: transform 0.3s ease;
+}
+
+#weather.is-expanded::after {
+  transform: translateX(-50%) rotate(180deg);
+}
+
 #weather:hover {
   opacity: 1;
   transform: translateY(-4px);
@@ -423,6 +439,10 @@ body {
   font-size: 2rem;
   font-weight: 800;
   line-height: 1.1;
+}
+
+.weather-now.is-cold {
+  color: #7dd3fc;
 }
 
 .weather-desc {
