@@ -75,7 +75,7 @@ function getDailyForecast(timeSeries) {
       // Hitta min/max temperatur
       let minTemp = Infinity
       let maxTemp = -Infinity
-      let symbol = 1
+      let symbol = null
       
       dailyData[dateStr].forEach(post => {
         const temp = post.data.air_temperature
@@ -91,7 +91,7 @@ function getDailyForecast(timeSeries) {
       })
       
       // Om ingen post är klockan 12, använd den första posten
-      if (symbol === 1 && dailyData[dateStr].length > 0) {
+      if (symbol === null && dailyData[dateStr].length > 0) {
         symbol = dailyData[dateStr][0].data.symbol_code
       }
       
