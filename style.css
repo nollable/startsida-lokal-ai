@@ -508,6 +508,10 @@ body {
   text-overflow: ellipsis;
 }
 
+.weather-day .w-symbol i {
+  margin-right: 4px;
+}
+
 .weather-day .w-temp {
   font-size: 0.75rem;
   text-align: right;

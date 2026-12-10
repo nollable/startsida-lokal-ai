@@ -68,6 +68,39 @@ const SYMBOLS = {
   27: 'Ymnigt snöfall',
 }
 
+function getWeatherIcon(code) {
+  switch (code) {
+    case 1: return 'fa-sun';
+    case 2:
+    case 3: return 'fa-cloud-sun';
+    case 4:
+    case 5:
+    case 6: return 'fa-cloud';
+    case 7: return 'fa-smog';
+    case 8:
+    case 12:
+    case 13:
+    case 14:
+    case 18:
+    case 22:
+    case 23:
+    case 24: return 'fa-cloud-rain';
+    case 9:
+    case 10:
+    case 19:
+    case 20: return 'fa-cloud-showers-heavy';
+    case 11:
+    case 21: return 'fa-cloud-bolt';
+    case 15:
+    case 16:
+    case 17:
+    case 25:
+    case 26:
+    case 27: return 'fa-snowflake';
+    default: return 'fa-cloud';
+  }
+}
+
 const CACHE_KEY = 'weather_cache'
 const CACHE_DURATION = 60 * 60 * 1000 // 60 minuter
 
@@ -179,7 +212,7 @@ function updateWeatherUI(data, timestamp) {
     // 3. Skapa och lägg till weather-desc
     const descDiv = document.createElement('div')
     descDiv.className = 'weather-desc'
-    descDiv.innerHTML = `<i class="fas fa-wind" style="margin-right:5px; opacity:0.7"></i> ${symbolText} ${windSpeed} m/s`
+    descDiv.innerHTML = `<i class="fa-solid ${getWeatherIcon(code)}" style="margin-right:5px; font-size:1.1rem; color:var(--accent)"></i> ${symbolText} ${windSpeed} m/s`
     weatherContainer.appendChild(descDiv)
 
     // 4. Skapa och lägg till uppdaterad-tid
@@ -253,7 +286,7 @@ function updateWeatherUI(data, timestamp) {
     
       dayDiv.innerHTML = `
         <span class="w-day">${day.day}</span>
-        <span class="w-symbol">${symbolText}</span>
+        <span class="w-symbol"><i class="fa-solid ${getWeatherIcon(day.symbol)}"></i> ${symbolText}</span>
         <span class="w-temp">${day.min}° / ${day.max}°</span>
       `
     
