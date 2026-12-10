@@ -40,7 +40,7 @@ Nästan all kod är skriven av lokala AI-modeller som körs på mitt eget grafik
 </details>
 
 <p align="center">
-  <img src="docs/screenshot.png" alt="Startsidan med klocka, sökfält, länkrutor, en egen länk med kryss för att ta bort, plus-rutan och väderwidgeten" width="800">
+  <img src="docs/screenshot.png" alt="Startsidan med klocka, temaväljare, sökfält, länkrutor med hover på YouTube, plus-rutan och väderwidgeten" width="800">
 </p>
 
 ## Varför det här projektet
@@ -70,14 +70,11 @@ Jag ville svara på en fråga: hur långt kommer man med lokala modeller om man 
 | Felhantering | En misslyckad hämtning behåller det som redan visas. "Väder ej tillgängligt" visas bara om ingen data finns alls |
 | Ny flik | `manifest.json` gör att sidan kan laddas som webbläsartillägg och ersätta ny flik |
 
-<details>
-<summary><b>Väderwidgeten utfälld</b></summary>
+### Väderwidgeten utfälld
 
 <p align="center">
-  <img src="docs/screenshot-expanded.png" alt="Startsidan med utfälld väderwidget och hover på en länkruta" width="800">
+  <img src="docs/screenshot-expanded.png" alt="Väderwidgeten utfälld med timprognos och fem dagars prognos" width="356">
 </p>
-
-</details>
 
 <p align="right"><a href="#readme-top">Till toppen ↑</a></p>
 
