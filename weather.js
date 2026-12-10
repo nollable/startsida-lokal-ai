@@ -33,7 +33,10 @@ async function refreshWeather() {
     updateWeatherUI(data, Date.now())
     return true
   } else {
-    document.getElementById('weather').textContent = 'Väder ej tillgängligt'
+    const weatherContainer = document.getElementById('weather')
+    if (!weatherContainer.textContent.trim()) {
+      weatherContainer.textContent = 'Väder ej tillgängligt'
+    }
     return false
   }
 }
@@ -236,7 +239,7 @@ function updateWeatherUI(data, timestamp) {
       feelsLikeText = ` (känns som ${Math.round(feels)}°)`
     }
     
-    descDiv.innerHTML = `<i class="fa-solid ${getWeatherIcon(code)}" style="margin-right:5px; font-size:1.1rem; color:var(--accent)"></i> ${symbolText} ${windSpeed} m/s${feelsLikeText}`
+    descDiv.innerHTML = `<i class="fa-solid ${getWeatherIcon(code)}" style="margin-right:5px; font-size:1.1rem; color:var(--accent)"></i> ${symbolText} vind ${windSpeed} m/s${feelsLikeText}`
     weatherContainer.appendChild(descDiv)
 
     // 4. Skapa och lägg till uppdaterad-tid
@@ -292,7 +295,7 @@ function updateWeatherUI(data, timestamp) {
           <span class="w-time">${time}</span>
           <span class="w-temp">${fTemp}°</span>
           <span class="w-precip">
-            <i class="fas fa-cloud-showers-heavy" style="font-size:0.6rem; opacity:0.5"></i>
+            <i class="fa-solid ${getWeatherIcon(post.data.symbol_code)}" style="font-size:0.6rem; opacity:0.5"></i>
             ${fRisk}%
           </span>
         `
