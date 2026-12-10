@@ -16,6 +16,28 @@ async function fetchWeather() {
   }
 }
 
+async function refreshWeather() {
+  const data = await fetchWeather()
+  if (data) {
+    try {
+      localStorage.setItem(
+        CACHE_KEY,
+        JSON.stringify({
+          timestamp: Date.now(),
+          data: data,
+        })
+      )
+    } catch (e) {
+      console.error('Ett fel uppstod vid skrivning till localStorage:', e)
+    }
+    updateWeatherUI(data, Date.now())
+    return true
+  } else {
+    document.getElementById('weather').textContent = 'Väder ej tillgängligt'
+    return false
+  }
+}
+
 const SYMBOLS = {
   1: 'Klart',
   2: 'Lätt molnighet',
@@ -114,7 +136,6 @@ function getDailyForecast(timeSeries) {
     }
   }
   
-  console.log('Dagsprognos:', days)
   return days
 }
 
@@ -178,26 +199,7 @@ function updateWeatherUI(data, timestamp) {
     updateButton.title = 'Uppdatera väder'
     updateButton.onclick = function(event) {
       event.stopPropagation();
-      // Hämta nya data direkt från API:t
-      fetchWeather().then(newData => {
-        if (newData) {
-          const timestamp = Date.now()
-          try {
-            localStorage.setItem(
-              CACHE_KEY,
-              JSON.stringify({
-                timestamp: timestamp,
-                data: newData,
-              })
-            )
-          } catch (e) {
-            console.error('Ett fel uppstod vid skrivning till localStorage:', e)
-          }
-          updateWeatherUI(newData, timestamp)
-        }
-      }).catch(error => {
-        console.error('Ett fel uppstod vid hämtning av väderdata:', error)
-      })
+      refreshWeather()
     }
     weatherContainer.appendChild(updateButton)
 
@@ -242,22 +244,22 @@ function updateWeatherUI(data, timestamp) {
     const dailyForecast = getDailyForecast(data)
     const daysContainer = document.createElement('div')
     daysContainer.className = 'weather-days'
-    
+  
     dailyForecast.forEach(day => {
       const dayDiv = document.createElement('div')
       dayDiv.className = 'weather-day'
-      
+    
       const symbolText = SYMBOLS[day.symbol] || 'Okänd'
-      
+    
       dayDiv.innerHTML = `
         <span class="w-day">${day.day}</span>
         <span class="w-symbol">${symbolText}</span>
         <span class="w-temp">${day.min}° / ${day.max}°</span>
       `
-      
+    
       daysContainer.appendChild(dayDiv)
     })
-    
+  
     // Lägg till dagarna efter timmarna men innan källan
     const sourceDiv = document.createElement('div')
     sourceDiv.className = 'weather-source'
@@ -268,16 +270,11 @@ function updateWeatherUI(data, timestamp) {
     const weatherDetails = document.createElement('div')
     weatherDetails.className = 'weather-details'
 
-    // Lägg till dagarna efter timmarna men innan källan
-    if (hoursDiv) {
-      weatherContainer.insertBefore(daysContainer, hoursDiv.nextSibling)
-    }
-
     // Lägg till alla detaljer i den nya containern
     weatherDetails.appendChild(hoursDiv)
     weatherDetails.appendChild(daysContainer)
     weatherDetails.appendChild(sourceDiv)
-    
+  
     // Lägg till containern i vädercontainern
     weatherContainer.appendChild(weatherDetails)
 
@@ -301,23 +298,7 @@ async function initWeather() {
     console.error('Ett fel uppstod vid läsning från localStorage:', e)
   }
 
-  const data = await fetchWeather()
-  if (data) {
-    try {
-      localStorage.setItem(
-        CACHE_KEY,
-        JSON.stringify({
-          timestamp: Date.now(),
-          data: data,
-        })
-      )
-    } catch (e) {
-      console.error('Ett fel uppstod vid skrivning till localStorage:', e)
-    }
-    updateWeatherUI(data, Date.now())
-  } else {
-    document.getElementById('weather').textContent = 'Väder ej tillgängligt'
-  }
+  await refreshWeather()
 }
 
 // Anropa när sidan laddas
