@@ -1,17 +1,14 @@
 :root {
-  --bg: #05070a;
-  --surface: rgba(30, 35, 45, 0.7);
-  --text: #f0f2f5;
-  --muted: #94a3b8;
-  --accent: #3b82f6;
-  --accent-glow: rgba(59, 130, 246, 0.4);
+  --bg: #111418;
+  --bg-image: radial-gradient(ellipse at top, #1f2530 0%, transparent 70%);
+  --surface: rgba(27, 32, 39, 0.8);
+  --text: #e6e9ee;
+  --muted: #8a93a0;
+  --accent: #6cb6ff;
+  --accent-glow: rgba(108, 182, 255, 0.3);
   --radius: 20px;
   --gap: 20px;
-  --glass-border: rgba(255, 255, 255, 0.08);
-  --grad-1: rgba(59, 130, 246, 0.15);
-  --grad-2: rgba(139, 92, 246, 0.15);
-  --grad-3: rgba(236, 72, 153, 0.1);
-  --grad-4: rgba(20, 184, 166, 0.1);
+  --glass-border: rgba(255, 255, 255, 0.05);
 }
 
 body {
@@ -31,12 +28,8 @@ body {
     sans-serif;
   margin: 0;
   min-height: 100vh;
-  background: 
-    radial-gradient(at 0% 0%, var(--grad-1) 0px, transparent 50%),
-    radial-gradient(at 100% 0%, var(--grad-2) 0px, transparent 50%),
-    radial-gradient(at 100% 100%, var(--grad-3) 0px, transparent 50%),
-    radial-gradient(at 0% 100%, var(--grad-4) 0px, transparent 50%),
-    var(--bg) fixed;
+  background-image: var(--bg-image);
+  background-attachment: fixed;
   overflow-x: hidden;
 }
 
@@ -45,26 +38,138 @@ body {
   padding: 40px var(--gap);
 }
 
-.theme-selector {
+/* Temaväljare */
+.theme-picker {
+  position: relative;
+  display: inline-block;
   margin-top: 15px;
 }
 
-#theme-select {
+#theme-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
   background: var(--surface);
   color: var(--muted);
   border: 1px solid var(--glass-border);
-  border-radius: 12px;
-  padding: 4px 12px;
+  border-radius: 999px;
+  padding: 6px 14px;
+  font: inherit;
   font-size: 0.8rem;
   backdrop-filter: blur(10px);
   cursor: pointer;
-  outline: none;
   transition: all 0.2s ease;
 }
 
-#theme-select:hover {
+#theme-button:hover,
+#theme-button[aria-expanded='true'] {
   color: var(--text);
   border-color: var(--accent);
+  box-shadow: 0 0 14px var(--accent-glow);
+}
+
+#theme-button .fa-palette {
+  color: var(--accent);
+  transition: transform 0.4s ease;
+}
+
+#theme-button:hover .fa-palette {
+  transform: rotate(-20deg) scale(1.15);
+}
+
+.theme-chevron {
+  font-size: 0.65rem;
+  transition: transform 0.25s ease;
+}
+
+#theme-button[aria-expanded='true'] .theme-chevron {
+  transform: rotate(180deg);
+}
+
+#theme-menu {
+  position: absolute;
+  top: calc(100% + 10px);
+  left: 50%;
+  z-index: 2000;
+  display: grid;
+  grid-template-columns: repeat(3, 84px);
+  gap: 10px;
+  padding: 14px;
+  background: var(--surface);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius);
+  backdrop-filter: blur(16px);
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.5);
+  opacity: 0;
+  pointer-events: none;
+  transform: translateX(-50%) translateY(-8px) scale(0.96);
+  transition:
+    opacity 0.2s ease,
+    transform 0.25s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+#theme-menu.is-open {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translateX(-50%) translateY(0) scale(1);
+}
+
+.theme-option {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 4px;
+  background: none;
+  border: none;
+  border-radius: 12px;
+  color: var(--muted);
+  font: inherit;
+  font-size: 0.7rem;
+  cursor: pointer;
+  transition: color 0.2s ease, background 0.2s ease;
+}
+
+.theme-option:hover,
+.theme-option:focus-visible {
+  color: var(--text);
+  background: rgba(255, 255, 255, 0.05);
+  outline: none;
+}
+
+.theme-swatch {
+  position: relative;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 255, 255, 0.12);
+  transition: transform 0.25s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+.theme-option:hover .theme-swatch {
+  transform: scale(1.15) rotate(8deg);
+}
+
+.theme-option.is-active {
+  color: var(--text);
+}
+
+.theme-option.is-active .theme-swatch {
+  border-color: var(--accent);
+  box-shadow: 0 0 12px var(--accent-glow);
+}
+
+.theme-option.is-active .theme-swatch::after {
+  content: '\f00c';
+  font-family: 'Font Awesome 6 Free';
+  font-weight: 900;
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-size: 0.8rem;
+  color: #fff;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.8);
 }
 
 #clock {
@@ -128,9 +233,9 @@ body {
 #search:focus {
   outline: none;
   border-color: var(--accent);
-  background-color: rgba(30, 35, 45, 0.9);
-  box-shadow: 
-    0 0 0 4px rgba(59, 130, 246, 0.1),
+  background-color: var(--surface);
+  box-shadow:
+    0 0 0 4px color-mix(in srgb, var(--accent) 12%, transparent),
     0 10px 25px -5px rgba(0, 0, 0, 0.3);
 }
 
@@ -166,13 +271,19 @@ body {
   aspect-ratio: 1 / 1;
   border-radius: var(--radius);
   background-color: var(--surface);
+  /* Svag ton av temats accentfärg, starkast uppe till vänster */
+  background-image: linear-gradient(
+    145deg,
+    color-mix(in srgb, var(--accent) var(--tile-tint, 10%), transparent) 0%,
+    transparent 65%
+  );
   border: 1px solid var(--glass-border);
   display: flex;
   align-items: center;
   justify-content: center;
   overflow: hidden;
-  box-shadow: 
-    0 4px 6px -1px rgba(0, 0, 0, 0.1), 
+  box-shadow:
+    0 4px 6px -1px rgba(0, 0, 0, 0.1),
     0 2px 4px -1px rgba(0, 0, 0, 0.06),
     0 10px 15px -3px rgba(0, 0, 0, 0.1);
   backdrop-filter: blur(12px);
@@ -207,7 +318,8 @@ body {
 .tile:hover .tile-logo {
   transform: translateY(-8px) scale(1.02);
   border-color: var(--accent);
-  box-shadow: 
+  --tile-tint: 20%;
+  box-shadow:
     0 20px 25px -5px rgba(0, 0, 0, 0.2),
     0 10px 10px -5px rgba(0, 0, 0, 0.1),
     0 0 20px var(--accent-glow);
@@ -265,7 +377,7 @@ body {
   backdrop-filter: blur(16px);
   border: 1px solid var(--glass-border);
   border-radius: var(--radius);
-  box-shadow: 
+  box-shadow:
     0 10px 15px -3px rgba(0, 0, 0, 0.3),
     0 4px 6px -2px rgba(0, 0, 0, 0.2),
     0 0 20px rgba(0, 0, 0, 0.1);
@@ -476,6 +588,7 @@ body {
   border-radius: var(--radius);
   border: 2px dashed var(--glass-border);
   background-color: transparent;
+  background-image: none;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -547,9 +660,26 @@ body {
   background: #702a28;
 }
 
-/* Teman */
+/* Teman
+   Standard = :root högst upp. Varje tema skriver över de variabler det vill ändra.
+   Nytt tema: lägg till en .theme-xxx här och en <option> i index.html. */
+
+/* Teman med färgglöd i hörnen */
+.theme-ocean,
+.theme-forest,
+.theme-sunset {
+  --bg-image:
+    radial-gradient(at 0% 0%, var(--grad-1) 0px, transparent 50%),
+    radial-gradient(at 100% 0%, var(--grad-2) 0px, transparent 50%),
+    radial-gradient(at 100% 100%, var(--grad-3) 0px, transparent 50%),
+    radial-gradient(at 0% 100%, var(--grad-4) 0px, transparent 50%);
+}
+
 .theme-ocean {
   --bg: #0a192f;
+  --accent: #22d3ee;
+  --accent-glow: rgba(34, 211, 238, 0.3);
+  --surface: rgba(17, 38, 66, 0.75);
   --grad-1: rgba(0, 119, 182, 0.2);
   --grad-2: rgba(0, 180, 216, 0.2);
   --grad-3: rgba(72, 202, 228, 0.1);
@@ -558,6 +688,9 @@ body {
 
 .theme-forest {
   --bg: #061a14;
+  --surface: rgba(14, 40, 30, 0.75);
+  --accent: #4ade80;
+  --accent-glow: rgba(74, 222, 128, 0.3);
   --grad-1: rgba(20, 83, 45, 0.2);
   --grad-2: rgba(21, 128, 61, 0.2);
   --grad-3: rgba(34, 197, 94, 0.1);
@@ -566,8 +699,77 @@ body {
 
 .theme-sunset {
   --bg: #1a0f0f;
+  --surface: rgba(42, 22, 26, 0.75);
+  --accent: #fb923c;
+  --accent-glow: rgba(251, 146, 60, 0.3);
   --grad-1: rgba(124, 58, 237, 0.15);
   --grad-2: rgba(236, 72, 153, 0.2);
   --grad-3: rgba(249, 115, 22, 0.2);
   --grad-4: rgba(244, 63, 94, 0.1);
+}
+
+/* Grafit: svart och grått */
+.theme-graphite {
+  --bg: #000000;
+  --bg-image: radial-gradient(ellipse at top, #1c1c1c 0%, transparent 70%);
+  --surface: rgba(28, 28, 28, 0.7);
+  --text: #f0f0f0;
+  --muted: #9a9a9a;
+  --accent: #d4d4d4;
+  --accent-glow: rgba(212, 212, 212, 0.2);
+  --glass-border: rgba(255, 255, 255, 0.07);
+}
+
+/* Norrsken: gröna och lila band högst upp */
+.theme-aurora {
+  --bg: #050b14;
+  --bg-image:
+    radial-gradient(ellipse 70% 35% at 25% 0%, rgba(34, 197, 94, 0.28), transparent 70%),
+    radial-gradient(ellipse 55% 30% at 75% 5%, rgba(168, 85, 247, 0.25), transparent 70%),
+    radial-gradient(ellipse 45% 25% at 50% 12%, rgba(45, 212, 191, 0.18), transparent 70%);
+  --surface: rgba(12, 24, 36, 0.75);
+  --accent: #5eead4;
+  --accent-glow: rgba(94, 234, 212, 0.3);
+}
+
+/* Synthwave: neonrutnät och en sol i botten */
+.theme-synthwave {
+  --bg: #12061f;
+  --bg-image:
+    radial-gradient(circle at 50% 115%, rgba(249, 115, 22, 0.45) 0%, rgba(236, 72, 153, 0.25) 20%, transparent 40%),
+    repeating-linear-gradient(0deg, rgba(236, 72, 153, 0.07) 0 1px, transparent 1px 48px),
+    repeating-linear-gradient(90deg, rgba(168, 85, 247, 0.07) 0 1px, transparent 1px 48px);
+  --surface: rgba(40, 14, 58, 0.75);
+  --text: #fdf0ff;
+  --muted: #c9a3dd;
+  --accent: #f472b6;
+  --accent-glow: rgba(244, 114, 182, 0.4);
+  --glass-border: rgba(244, 114, 182, 0.15);
+}
+
+/* Matrix: grön text, scanlines och monospace */
+.theme-matrix {
+  --bg: #000000;
+  --bg-image:
+    repeating-linear-gradient(0deg, rgba(34, 197, 94, 0.035) 0 1px, transparent 1px 3px),
+    radial-gradient(ellipse at top, rgba(34, 197, 94, 0.15) 0%, transparent 60%);
+  --surface: rgba(0, 18, 6, 0.8);
+  --text: #b9f6ca;
+  --muted: #3fae68;
+  --accent: #22c55e;
+  --accent-glow: rgba(34, 197, 94, 0.35);
+  --glass-border: rgba(34, 197, 94, 0.15);
+  font-family: ui-monospace, Consolas, 'Courier New', monospace;
+}
+
+/* Kaffe: varma bruna toner */
+.theme-coffee {
+  --bg: #17110d;
+  --bg-image: radial-gradient(ellipse at top, rgba(120, 80, 50, 0.35) 0%, transparent 70%);
+  --surface: rgba(43, 32, 25, 0.75);
+  --text: #f3e9dc;
+  --muted: #b8a593;
+  --accent: #d4a373;
+  --accent-glow: rgba(212, 163, 115, 0.3);
+  --glass-border: rgba(212, 163, 115, 0.1);
 }
