@@ -123,7 +123,21 @@ function updateWeatherUI(data, timestamp) {
     const weatherContainer = document.getElementById('weather')
     weatherContainer.textContent = ''
 
-    const current = data[0].data
+    // Hitta index för den post som är närmast nuvarande tid (minus 30 minuter)
+    const now = new Date()
+    const thirtyMinutesAgo = new Date(now.getTime() - 30 * 60 * 1000)
+    
+    let currentIndex = 0
+    for (let i = 0; i < data.length; i++) {
+      const postTime = new Date(data[i].time)
+      if (postTime >= thirtyMinutesAgo) {
+        currentIndex = i
+        break
+      }
+    }
+
+    // Använd den hittade posten som "nu"
+    const current = data[currentIndex].data
     const temp = Math.round(current.air_temperature)
     const code = current.symbol_code
     const windSpeed = current.wind_speed
@@ -191,32 +205,36 @@ function updateWeatherUI(data, timestamp) {
     const hoursDiv = document.createElement('div')
     hoursDiv.className = 'weather-hours'
 
-    data.slice(0, 6).forEach(post => {
-      const date = new Date(post.time)
-      const time = new Intl.DateTimeFormat('sv-SE', {
-        timeZone: 'Europe/Stockholm',
-        hour: '2-digit',
-        minute: '2-digit',
-        hour12: false,
-      }).format(date)
+    // Använd 6 poster från currentIndex istället för data.slice(0, 6)
+    const hourData = data.slice(currentIndex, currentIndex + 6)
+    if (hourData.length > 0) {
+      hourData.forEach(post => {
+        const date = new Date(post.time)
+        const time = new Intl.DateTimeFormat('sv-SE', {
+          timeZone: 'Europe/Stockholm',
+          hour: '2-digit',
+          minute: '2-digit',
+          hour12: false,
+        }).format(date)
 
-      const fTemp = Math.round(post.data.air_temperature)
-      const fRisk = Math.round(post.data.probability_of_precipitation)
+        const fTemp = Math.round(post.data.air_temperature)
+        const fRisk = Math.round(post.data.probability_of_precipitation)
 
-      const hourDiv = document.createElement('div')
-      hourDiv.className = 'weather-hour'
+        const hourDiv = document.createElement('div')
+        hourDiv.className = 'weather-hour'
 
-      // Här använder vi HTML för att skapa den "Timeline"-look du vill ha
-      hourDiv.innerHTML = `
-        <span class="w-time">${time}</span>
-        <span class="w-temp">${fTemp}°</span>
-        <span class="w-precip">
-          <i class="fas fa-cloud-showers-heavy" style="font-size:0.6rem; opacity:0.5"></i>
-          ${fRisk}%
-        </span>
-      `
-      hoursDiv.appendChild(hourDiv)
-    })
+        // Här använder vi HTML för att skapa den "Timeline"-look du vill ha
+        hourDiv.innerHTML = `
+          <span class="w-time">${time}</span>
+          <span class="w-temp">${fTemp}°</span>
+          <span class="w-precip">
+            <i class="fas fa-cloud-showers-heavy" style="font-size:0.6rem; opacity:0.5"></i>
+            ${fRisk}%
+          </span>
+        `
+        hoursDiv.appendChild(hourDiv)
+      })
+    }
 
     weatherContainer.appendChild(hoursDiv)
 
