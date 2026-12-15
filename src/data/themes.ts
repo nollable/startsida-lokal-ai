@@ -11,4 +11,7 @@ export const THEMES: Theme[] = [
   { id: 'theme-synthwave', name: 'Synthwave', bg: '#12061f', accent: '#f472b6' },
   { id: 'theme-matrix', name: 'Matrix', bg: '#000000', accent: '#22c55e' },
   { id: 'theme-coffee', name: 'Kaffe', bg: '#17110d', accent: '#d4a373' },
+  { id: 'theme-space', name: 'Rymd', bg: '#070814', accent: '#a5b4fc' },
+  { id: 'theme-snow', name: 'Snöfall', bg: '#0b1424', accent: '#bae6fd' },
+  { id: 'theme-reef', name: 'Korallrev', bg: '#032a36', accent: '#fb7185' },
 ]

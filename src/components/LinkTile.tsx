@@ -11,6 +11,8 @@ type Props = {
   isDragging: boolean
   onDragStart: () => void
   onDragEnd: () => void
+  shortcut?: number // siffran i hörnet, 1-9
+  icon?: string // egen uppladdad ikon, går före loggan
 }
 
 const FALLBACK_LOGO = 'logo/default.svg'
@@ -32,8 +34,11 @@ export function LinkTile({
   isDragging,
   onDragStart,
   onDragEnd,
+  shortcut,
+  icon,
 }: Props) {
-  const src = tile.logo ? tile.logo : faviconUrl(tile.url)
+  const custom = icon ?? tile.logo
+  const src = custom ?? faviconUrl(tile.url)
 
   const classes = ['tile', 'tile-custom']
   if (isDragging) classes.push('is-dragging')
@@ -57,12 +62,22 @@ export function LinkTile({
           alt={tile.name}
           draggable={false} // dra hela rutan, inte bara bilden
           onError={e => {
-            // byt bara en gång, annars loopar det om reservbilden också saknas
-            if (!e.currentTarget.src.endsWith(FALLBACK_LOGO)) {
-              e.currentTarget.src = FALLBACK_LOGO
+            // Trasig egen ikon: prova sajtens favicon, sedan reservbilden.
+            // Byt bara framåt, annars loopar det om reservbilden också saknas.
+            const img = e.currentTarget
+            const favicon = faviconUrl(tile.url)
+            if (custom && img.src !== favicon && !img.src.endsWith(FALLBACK_LOGO)) {
+              img.src = favicon
+            } else if (!img.src.endsWith(FALLBACK_LOGO)) {
+              img.src = FALLBACK_LOGO
             }
           }}
         />
+        {shortcut !== undefined && (
+          <span className="tile-key" aria-hidden="true">
+            {shortcut}
+          </span>
+        )}
 
         {/* Knapparna ligger i loggrutan så att de följer med när den lyfts */}
         <div className="tile-actions">

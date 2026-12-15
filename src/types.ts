@@ -30,3 +30,13 @@ export type Theme = {
   bg: string
   accent: string
 }
+
+// Inställningar som går att slå av och på i menyn
+export type Settings = {
+  glow: boolean // ljussken som följer musen över rutorna
+  greeting: boolean // hälsning ovanför klockan
+  name: string // namnet i hälsningen
+  shortcuts: boolean // siffertangenterna 1-9 öppnar rutorna
+  recentlyClosed: boolean // nyligen stängda flikar under rutorna
+  note: boolean // snabbanteckning nere till höger
+}

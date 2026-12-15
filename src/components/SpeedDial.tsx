@@ -10,6 +10,8 @@ type Props = {
   onEdit: (tile: Tile) => void
   onRemove: (id: string) => void
   onAdd: () => void
+  showKeys: boolean // visa siffrorna 1-9 i hörnet
+  icons: Record<string, string> // egna ikoner per ruta-id
 }
 
 // En rutas plats på sidan (i sidkoordinater, så att scroll inte stör)
@@ -25,7 +27,7 @@ function pageBox(el: HTMLElement): Box {
   }
 }
 
-export function SpeedDial({ tiles, canDrag, onReorder, onEdit, onRemove, onAdd }: Props) {
+export function SpeedDial({ tiles, canDrag, onReorder, onEdit, onRemove, onAdd, showKeys, icons }: Props) {
   const [dragId, setDragId] = useState<string | null>(null)
   // Förhandsordningen medan man drar. null = ingen drag pågår, visa tiles som de är.
   const [order, setOrder] = useState<string[] | null>(null)
@@ -116,6 +118,14 @@ export function SpeedDial({ tiles, canDrag, onReorder, onEdit, onRemove, onAdd }
           e.preventDefault() // krävs för att släpp ska tillåtas
           handleDragOver(e.pageX, e.pageY)
         }}
+        // Ljusskenet: berätta för loggrutan var musen är, CSS ritar resten
+        onPointerMove={e => {
+          const logo = (e.target as HTMLElement).closest<HTMLElement>('.tile-logo')
+          if (!logo) return
+          const r = logo.getBoundingClientRect()
+          logo.style.setProperty('--mx', `${e.clientX - r.left}px`)
+          logo.style.setProperty('--my', `${e.clientY - r.top}px`)
+        }}
         onDrop={e => {
           e.preventDefault()
           if (order) onReorder(order) // spara förhandsordningen på riktigt
@@ -123,7 +133,7 @@ export function SpeedDial({ tiles, canDrag, onReorder, onEdit, onRemove, onAdd }
           setOrder(null)
         }}
       >
-        {shown.map(tile => (
+        {shown.map((tile, index) => (
           <LinkTile
             key={tile.id}
             ref={el => {
@@ -131,6 +141,8 @@ export function SpeedDial({ tiles, canDrag, onReorder, onEdit, onRemove, onAdd }
               else nodes.current.delete(tile.id)
             }}
             tile={tile}
+            icon={icons[tile.id]}
+            shortcut={showKeys && index < 9 ? index + 1 : undefined}
             onEdit={() => onEdit(tile)}
             onRemove={() => onRemove(tile.id)}
             draggable={canDrag}

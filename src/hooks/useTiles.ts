@@ -38,10 +38,15 @@ function hostname(url: string): string {
 
 // All logik för rutorna på ett ställe: lägga till, ändra, ta bort och flytta
 export function useTiles() {
-  const [tiles, setTiles] = useLocalStorage<Tile[]>('tiles', createInitialTiles)
+  const [tiles, setTiles] = useLocalStorage<Tile[]>('tiles', createInitialTiles, {
+    sync: true,
+  })
 
-  function add(name: string, url: string) {
-    setTiles(prev => [...prev, { id: crypto.randomUUID(), name, url }])
+  // Returnerar den nya rutans id, så att en egen ikon kan kopplas till den
+  function add(name: string, url: string): string {
+    const id = crypto.randomUUID()
+    setTiles(prev => [...prev, { id, name, url }])
+    return id
   }
 
   function update(id: string, name: string, url: string) {

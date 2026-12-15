@@ -1,0 +1,222 @@
+import { useEffect, useRef, useState } from 'react'
+import { THEMES } from '../data/themes'
+import { exportBackup, importBackup } from '../lib/backup'
+import { disableSync, enableSync, isSyncEnabled, syncAvailable } from '../lib/sync'
+import type { Settings, Theme } from '../types'
+import { ConfirmDialog } from './ConfirmDialog'
+import { Toggle } from './Toggle'
+
+type Props = {
+  activeTheme: Theme
+  setTheme: (id: string) => void
+  settings: Settings
+  updateSettings: (changes: Partial<Settings>) => void
+}
+
+export function SettingsMenu({
+  activeTheme,
+  setTheme,
+  settings,
+  updateSettings,
+}: Props) {
+  const [open, setOpen] = useState(false)
+  const [pendingImport, setPendingImport] = useState<File | null>(null)
+  const [syncOn, setSyncOn] = useState(isSyncEnabled)
+  const [message, setMessage] = useState<string | null>(null)
+  const fileRef = useRef<HTMLInputElement>(null)
+  const canSync = syncAvailable()
+
+  function close() {
+    setOpen(false)
+  }
+
+  // Escape stänger panelen (men inte om en dialog är öppen, den stänger sig själv)
+  useEffect(() => {
+    if (!open) return
+    function onKey(e: KeyboardEvent) {
+      if (e.key !== 'Escape' || document.querySelector('dialog[open]')) return
+      setOpen(false)
+    }
+    document.addEventListener('keydown', onKey)
+    return () => document.removeEventListener('keydown', onKey)
+  }, [open])
+
+  async function handleSyncToggle(on: boolean) {
+    setMessage(null)
+    if (!on) {
+      disableSync()
+      setSyncOn(false)
+      return
+    }
+    try {
+      const result = await enableSync()
+      setSyncOn(true)
+      if (result === 'pulled') {
+        window.location.reload() // visa det som kom från den andra datorn
+      } else {
+        setMessage('Synk är på. Den här datorns rutor och inställningar är uppladdade.')
+      }
+    } catch (e) {
+      setMessage(e instanceof Error ? e.message : 'Synk gick inte att slå på.')
+    }
+  }
+
+  async function handleImport(file: File) {
+    try {
+      await importBackup(file)
+      window.location.reload()
+    } catch (e) {
+      setMessage(e instanceof Error ? e.message : 'Importen misslyckades.')
+    }
+  }
+
+  return (
+    <>
+      <button
+        type="button"
+        className="settings-button"
+        title="Inställningar"
+        aria-label="Inställningar"
+        aria-expanded={open}
+        onClick={() => setOpen(!open)}
+      >
+        <i className="fa-solid fa-bars"></i>
+      </button>
+
+      {open && <div className="settings-backdrop" onClick={close} />}
+
+      {/* inert = går inte att tabba in i panelen när den är stängd */}
+      <aside className={open ? 'settings-panel is-open' : 'settings-panel'} inert={!open}>
+        <div className="settings-header">
+          <h2>Inställningar</h2>
+          <button type="button" className="settings-close" aria-label="Stäng" onClick={close}>
+            <i className="fa-solid fa-xmark"></i>
+          </button>
+        </div>
+
+        <section>
+          <h3>Tema</h3>
+          <div className="settings-themes">
+            {THEMES.map(theme => (
+              <button
+                key={theme.id}
+                type="button"
+                className={
+                  theme.id === activeTheme.id ? 'theme-option is-active' : 'theme-option'
+                }
+                onClick={() => setTheme(theme.id)}
+              >
+                <span
+                  className="theme-swatch"
+                  style={{
+                    background: `radial-gradient(circle at 30% 30%, ${theme.accent} 0%, ${theme.bg} 75%)`,
+                  }}
+                />
+                <span>{theme.name}</span>
+              </button>
+            ))}
+          </div>
+        </section>
+
+        <section>
+          <h3>Utseende</h3>
+          <Toggle
+            label="Ljussken på rutorna"
+            checked={settings.glow}
+            onChange={glow => updateSettings({ glow })}
+          />
+          <Toggle
+            label="Hälsning ovanför klockan"
+            checked={settings.greeting}
+            onChange={greeting => updateSettings({ greeting })}
+          />
+          {settings.greeting && (
+            <input
+              className="settings-input"
+              type="text"
+              placeholder="Ditt namn (valfritt)"
+              value={settings.name}
+              onChange={e => updateSettings({ name: e.target.value })}
+            />
+          )}
+        </section>
+
+        <section>
+          <h3>Verktyg</h3>
+          <Toggle
+            label="Siffrorna 1-9 öppnar rutorna"
+            checked={settings.shortcuts}
+            onChange={shortcuts => updateSettings({ shortcuts })}
+          />
+          <Toggle
+            label="Nyligen stängda flikar"
+            checked={settings.recentlyClosed}
+            onChange={recentlyClosed => updateSettings({ recentlyClosed })}
+          />
+          <Toggle
+            label="Snabbanteckning"
+            checked={settings.note}
+            onChange={note => updateSettings({ note })}
+          />
+          <p className="settings-hint">
+            Shift + siffra öppnar rutan i en ny flik. Stängda flikar syns bara när sidan körs som tillägg.
+          </p>
+        </section>
+
+        <section>
+          <h3>Backup</h3>
+          <p className="settings-hint">Spara rutor, tema och inställningar i en fil.</p>
+          <div className="settings-actions">
+            <button type="button" onClick={exportBackup}>
+              <i className="fa-solid fa-download"></i> Exportera
+            </button>
+            <button type="button" onClick={() => fileRef.current?.click()}>
+              <i className="fa-solid fa-upload"></i> Importera
+            </button>
+            <input
+              ref={fileRef}
+              type="file"
+              accept=".json,application/json"
+              hidden
+              onChange={e => {
+                const file = e.target.files?.[0]
+                if (file) setPendingImport(file)
+                e.target.value = '' // så att samma fil kan väljas igen
+              }}
+            />
+          </div>
+        </section>
+
+        <section>
+          <h3>Synk</h3>
+          <Toggle
+            label="Synka mellan datorer"
+            checked={syncOn}
+            disabled={!canSync}
+            onChange={handleSyncToggle}
+          />
+          <p className="settings-hint">
+            {canSync
+              ? 'Går via Braves synkkedja, så bara dina egna datorer påverkas. Synk av tillägg måste vara på i Braves synkinställningar.'
+              : 'Fungerar bara när sidan körs som tillägg.'}
+          </p>
+        </section>
+
+        {message && <p className="settings-message">{message}</p>}
+      </aside>
+
+      {pendingImport && (
+        <ConfirmDialog
+          message="Ersätta dina rutor, tema och inställningar med innehållet i backupen?"
+          confirmText="Importera"
+          onConfirm={() => {
+            const file = pendingImport
+            setPendingImport(null)
+            handleImport(file)
+          }}
+          onClose={() => setPendingImport(null)}
+        />
+      )}
+    </>
+  )
+}
