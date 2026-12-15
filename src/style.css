@@ -908,34 +908,115 @@ body {
   line-height: 1.4;
 }
 
-/* Ändra-knappen, samma stil som ta bort-knappen */
-.tile-edit {
-  position: absolute;
-  top: 6px;
-  right: 30px;
-  width: 20px;
-  height: 20px;
-  border-radius: 50%;
-  background: rgba(0, 0, 0, 0.6);
-  color: var(--text);
-  border: none;
-  cursor: pointer;
-  opacity: 0;
-  font-size: 9px;
+/* Ändra / ta bort: liten verktygsrad i loggrutans hörn */
+.tile-logo {
+  position: relative;
 }
-.tile-edit:hover {
+.tile-actions {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  display: flex;
+  gap: 4px;
+  padding: 3px;
+  border-radius: 999px;
+  background: rgba(10, 12, 16, 0.55);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  backdrop-filter: blur(8px);
+  opacity: 0;
+  visibility: hidden; /* osynliga knappar ska inte gå att klicka på */
+  transform: translateY(-4px) scale(0.9);
+  /* Ut: tona bort direkt, göm efter fadeout */
+  transition:
+    opacity 0.18s ease,
+    transform 0.18s ease,
+    visibility 0s linear 0.18s;
+}
+/* In: vänta tills musen vilat en stund på rutan */
+.tile:hover .tile-actions {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+  transition:
+    opacity 0.2s ease 0.7s,
+    transform 0.2s ease 0.7s,
+    visibility 0s linear 0.7s;
+}
+/* Med tangentbordet: visa direkt */
+.tile:focus-visible .tile-actions,
+.tile-actions:has(:focus-visible) {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+  transition: none;
+}
+.tile-action {
+  width: 26px;
+  height: 26px;
+  display: grid;
+  place-items: center;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  color: rgba(255, 255, 255, 0.8);
+  font-size: 11px;
+  cursor: pointer;
+  transition:
+    background 0.15s ease,
+    color 0.15s ease;
+}
+.tile-action-edit:hover {
   background: var(--accent);
   color: var(--bg);
 }
-.tile-custom:hover .tile-edit {
-  opacity: 1;
+.tile-action-remove:hover {
+  background: #e5484d;
+  color: #fff;
 }
 
-/* Drag and drop */
-.tile.is-dragging {
-  opacity: 0.35;
+/* Bekräftelsedialog, samma stil som lägg till-dialogen */
+#confirm-dialog {
+  background: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius);
+  padding: 20px 24px;
+  min-width: 280px;
+  backdrop-filter: blur(12px);
 }
-.tile.is-drag-over .tile-logo {
-  border-color: var(--accent);
-  box-shadow: 0 0 20px var(--accent-glow);
+#confirm-dialog::backdrop {
+  background: rgba(0, 0, 0, 0.6);
+}
+#confirm-dialog p {
+  margin: 0 0 18px;
+  font-size: 1.05rem;
+}
+.dialog-buttons {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+.dialog-buttons button {
+  padding: 10px 18px;
+  border-radius: var(--radius);
+  border: 1px solid var(--glass-border);
+  background: var(--surface);
+  color: var(--text);
+  cursor: pointer;
+}
+.dialog-buttons button.danger {
+  background: #e5484d;
+  border-color: #e5484d;
+  color: #fff;
+}
+.dialog-buttons button.danger:hover {
+  background: #c93c40;
+}
+
+/* Drag and drop: rutan man drar blir en svag "skugga" där den kommer hamna */
+.tile.is-dragging {
+  opacity: 0.3;
+}
+.tile.is-dragging .tile-logo {
+  border: 1px dashed var(--accent);
 }

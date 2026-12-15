@@ -61,19 +61,16 @@ export function useTiles() {
     setTiles(prev => prev.filter(tile => tile.id !== id))
   }
 
-  // Flytta rutan fromId till den plats där toId ligger
-  function move(fromId: string, toId: string) {
-    if (fromId === toId) return
+  // Spara en ny ordning, given som en lista med id:n
+  function reorder(ids: string[]) {
     setTiles(prev => {
-      const from = prev.findIndex(tile => tile.id === fromId)
-      const to = prev.findIndex(tile => tile.id === toId)
-      if (from === -1 || to === -1) return prev
-      const next = [...prev]
-      const [moved] = next.splice(from, 1)
-      next.splice(to, 0, moved)
-      return next
+      const byId = new Map(prev.map(tile => [tile.id, tile]))
+      const sorted = ids.flatMap(id => byId.get(id) ?? [])
+      // rutor som inte fanns i listan hamnar sist, så att inget försvinner
+      const rest = prev.filter(tile => !ids.includes(tile.id))
+      return [...sorted, ...rest]
     })
   }
 
-  return { tiles, add, update, remove, move }
+  return { tiles, add, update, remove, reorder }
 }
