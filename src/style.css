@@ -127,7 +127,9 @@ body {
   font: inherit;
   font-size: 0.7rem;
   cursor: pointer;
-  transition: color 0.2s ease, background 0.2s ease;
+  transition:
+    color 0.2s ease,
+    background 0.2s ease;
 }
 
 .theme-option:hover,
@@ -845,9 +847,21 @@ body {
 .theme-aurora {
   --bg: #050b14;
   --bg-image:
-    radial-gradient(ellipse 70% 35% at 25% 0%, rgba(34, 197, 94, 0.28), transparent 70%),
-    radial-gradient(ellipse 55% 30% at 75% 5%, rgba(168, 85, 247, 0.25), transparent 70%),
-    radial-gradient(ellipse 45% 25% at 50% 12%, rgba(45, 212, 191, 0.18), transparent 70%);
+    radial-gradient(
+      ellipse 70% 35% at 25% 0%,
+      rgba(34, 197, 94, 0.28),
+      transparent 70%
+    ),
+    radial-gradient(
+      ellipse 55% 30% at 75% 5%,
+      rgba(168, 85, 247, 0.25),
+      transparent 70%
+    ),
+    radial-gradient(
+      ellipse 45% 25% at 50% 12%,
+      rgba(45, 212, 191, 0.18),
+      transparent 70%
+    );
   --surface: rgba(12, 24, 36, 0.75);
   --accent: #5eead4;
   --accent-glow: rgba(94, 234, 212, 0.3);
@@ -857,9 +871,22 @@ body {
 .theme-synthwave {
   --bg: #12061f;
   --bg-image:
-    radial-gradient(circle at 50% 115%, rgba(249, 115, 22, 0.45) 0%, rgba(236, 72, 153, 0.25) 20%, transparent 40%),
-    repeating-linear-gradient(0deg, rgba(236, 72, 153, 0.07) 0 1px, transparent 1px 48px),
-    repeating-linear-gradient(90deg, rgba(168, 85, 247, 0.07) 0 1px, transparent 1px 48px);
+    radial-gradient(
+      circle at 50% 115%,
+      rgba(249, 115, 22, 0.45) 0%,
+      rgba(236, 72, 153, 0.25) 20%,
+      transparent 40%
+    ),
+    repeating-linear-gradient(
+      0deg,
+      rgba(236, 72, 153, 0.07) 0 1px,
+      transparent 1px 48px
+    ),
+    repeating-linear-gradient(
+      90deg,
+      rgba(168, 85, 247, 0.07) 0 1px,
+      transparent 1px 48px
+    );
   --surface: rgba(40, 14, 58, 0.75);
   --text: #fdf0ff;
   --muted: #c9a3dd;
@@ -872,7 +899,11 @@ body {
 .theme-matrix {
   --bg: #000000;
   --bg-image:
-    repeating-linear-gradient(0deg, rgba(34, 197, 94, 0.035) 0 1px, transparent 1px 3px),
+    repeating-linear-gradient(
+      0deg,
+      rgba(34, 197, 94, 0.035) 0 1px,
+      transparent 1px 3px
+    ),
     radial-gradient(ellipse at top, rgba(34, 197, 94, 0.15) 0%, transparent 60%);
   --surface: rgba(0, 18, 6, 0.8);
   --text: #b9f6ca;
@@ -886,7 +917,11 @@ body {
 /* Kaffe: varma bruna toner */
 .theme-coffee {
   --bg: #17110d;
-  --bg-image: radial-gradient(ellipse at top, rgba(120, 80, 50, 0.35) 0%, transparent 70%);
+  --bg-image: radial-gradient(
+    ellipse at top,
+    rgba(120, 80, 50, 0.35) 0%,
+    transparent 70%
+  );
   --surface: rgba(43, 32, 25, 0.75);
   --text: #f3e9dc;
   --muted: #b8a593;
@@ -1019,4 +1054,850 @@ body {
 }
 .tile.is-dragging .tile-logo {
   border: 1px dashed var(--accent);
+}
+
+/* ---------- Hover, förfinad ----------
+   Mjukare och lugnare: mindre lyft, ingen studs, och allt glider i samma takt. */
+
+/* Gör att färgtonen i rutan kan tona in mjukt i stället för att hoppa */
+@property --tile-tint {
+  syntax: '<percentage>';
+  inherits: true;
+  initial-value: 10%;
+}
+
+.tile-logo {
+  transition:
+    transform 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.25s ease,
+    --tile-tint 0.35s ease;
+}
+.tile-logo img {
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.tile-name {
+  transition: color 0.25s ease;
+}
+
+.tile:hover .tile-logo {
+  transform: translateY(-18px);
+  /* transform: scale(1.12); */
+  border-color: color-mix(in srgb, var(--accent) 55%, transparent);
+  --tile-tint: 18%;
+  box-shadow:
+    0 14px 28px -12px rgba(0, 0, 0, 0.5),
+    0 0 24px -6px var(--accent-glow);
+}
+.tile:hover .tile-logo img {
+  transform: scale(1.06);
+}
+.tile:hover .tile-name {
+  color: var(--text);
+  transform: none;
+}
+
+/* Klick: tryck ner snabbt */
+.tile:active .tile-logo {
+  transform: translateY(-1px) scale(0.97);
+  transition-duration: 0.1s;
+}
+
+/* ---------- Tema: Rymd ----------
+   Stjärnhimmel som blinkar, en nebulosa och ett stjärnfall då och då. */
+.theme-space {
+  --bg: #070814;
+  --bg-image:
+    radial-gradient(
+      ellipse 60% 40% at 80% 10%,
+      rgba(139, 92, 246, 0.22),
+      transparent 70%
+    ),
+    radial-gradient(
+      ellipse 50% 35% at 10% 90%,
+      rgba(59, 130, 246, 0.18),
+      transparent 70%
+    ),
+    radial-gradient(
+      ellipse 40% 30% at 30% 20%,
+      rgba(236, 72, 153, 0.08),
+      transparent 70%
+    );
+  --surface: rgba(16, 18, 40, 0.7);
+  --text: #eef0ff;
+  --muted: #9aa3d0;
+  --accent: #a5b4fc;
+  --accent-glow: rgba(165, 180, 252, 0.35);
+  --glass-border: rgba(165, 180, 252, 0.12);
+}
+
+/* Två lager stjärnor i olika storlek som blinkar i otakt */
+.theme-space::before,
+.theme-space::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+}
+.theme-space::before {
+  background-image:
+    radial-gradient(1px 1px at 20px 30px, #fff, transparent),
+    radial-gradient(1px 1px at 120px 80px, #fff, transparent),
+    radial-gradient(1px 1px at 200px 160px, #dbe4ff, transparent),
+    radial-gradient(1px 1px at 60px 190px, #fff, transparent),
+    radial-gradient(1px 1px at 160px 230px, #e9d5ff, transparent);
+  background-size: 250px 250px;
+  opacity: 0.7;
+  animation: space-twinkle 5s ease-in-out infinite alternate;
+}
+.theme-space::after {
+  background-image:
+    radial-gradient(1.5px 1.5px at 50px 120px, #fff, transparent),
+    radial-gradient(2px 2px at 280px 40px, #c7d2fe, transparent),
+    radial-gradient(1.5px 1.5px at 330px 300px, #fff, transparent),
+    radial-gradient(2px 2px at 150px 360px, #f5d0fe, transparent);
+  background-size: 400px 400px;
+  animation: space-twinkle 7s ease-in-out infinite alternate-reverse;
+}
+
+@keyframes space-twinkle {
+  from {
+    opacity: 0.35;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* Stjärnfall: en ljusstrimma som sveper förbi var tolfte sekund */
+.theme-space #root::before {
+  content: '';
+  position: fixed;
+  top: 12%;
+  left: -15%;
+  width: 140px;
+  height: 2px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, transparent, #fff);
+  box-shadow: 0 0 8px rgba(255, 255, 255, 0.7);
+  transform: rotate(18deg);
+  opacity: 0;
+  pointer-events: none;
+  z-index: -1;
+  animation: space-shooting-star 12s ease-in 3s infinite;
+}
+
+@keyframes space-shooting-star {
+  0% {
+    opacity: 0;
+    translate: 0 0;
+  }
+  2% {
+    opacity: 1;
+  }
+  8% {
+    opacity: 0;
+    translate: 70vw 23vw;
+  }
+  100% {
+    opacity: 0;
+    translate: 70vw 23vw;
+  }
+}
+
+/* Den som vill slippa rörelser i systemet slipper dem här också */
+@media (prefers-reduced-motion: reduce) {
+  .theme-space::before,
+  .theme-space::after,
+  .theme-space #root::before {
+    animation: none;
+  }
+}
+
+/* ---------- Tema: Snöfall ----------
+   Vinternatt med snö som faller i två lager och en snödriva längst ner. */
+.theme-snow {
+  --bg: #0b1424;
+  --bg-image:
+    radial-gradient(
+      ellipse 80% 50% at 50% 0%,
+      rgba(148, 163, 184, 0.18),
+      transparent 70%
+    ),
+    radial-gradient(
+      ellipse 50% 30% at 85% 15%,
+      rgba(186, 230, 253, 0.1),
+      transparent 70%
+    );
+  --surface: rgba(20, 32, 52, 0.7);
+  --text: #f1f5f9;
+  --muted: #9fb3c8;
+  --accent: #bae6fd;
+  --accent-glow: rgba(186, 230, 253, 0.35);
+  --glass-border: rgba(186, 230, 253, 0.14);
+}
+
+.theme-snow::before,
+.theme-snow::after,
+.theme-snow #root::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+}
+
+/* Små flingor långt bort: faller rakt och långsamt */
+.theme-snow::before {
+  background-image:
+    radial-gradient(1.5px 1.5px at 20px 30px, #fff 50%, transparent 51%),
+    radial-gradient(1.5px 1.5px at 90px 120px, #fff 50%, transparent 51%),
+    radial-gradient(1px 1px at 160px 70px, #fff 50%, transparent 51%),
+    radial-gradient(1.5px 1.5px at 130px 180px, #fff 50%, transparent 51%),
+    radial-gradient(1px 1px at 40px 160px, #fff 50%, transparent 51%);
+  background-size: 200px 200px;
+  opacity: 0.6;
+  animation: snow-far 18s linear infinite;
+}
+/* Större flingor nära: faller snabbare och lite snett */
+.theme-snow::after {
+  background-image:
+    radial-gradient(3px 3px at 30px 50px, #fff 50%, transparent 51%),
+    radial-gradient(2.5px 2.5px at 110px 190px, #fff 50%, transparent 51%),
+    radial-gradient(3px 3px at 70px 260px, #e0f2fe 50%, transparent 51%);
+  background-size: 150px 300px;
+  opacity: 0.85;
+  animation: snow-near 11s linear infinite;
+}
+/* Snödriva */
+.theme-snow #root::before {
+  top: auto;
+  height: 90px;
+  background: linear-gradient(to top, rgba(241, 245, 249, 0.14), transparent);
+}
+
+@keyframes snow-far {
+  to {
+    background-position: 0 200px;
+  }
+}
+@keyframes snow-near {
+  to {
+    background-position: 150px 600px; /* en ruta åt sidan per två ner = snett fall */
+  }
+}
+
+/* ---------- Tema: Korallrev ----------
+   Under vattnet: ljusstrålar som vajar uppifrån och bubblor som stiger. */
+.theme-reef {
+  --bg: #032a36;
+  --bg-image:
+    radial-gradient(
+      ellipse 90% 45% at 50% -5%,
+      rgba(94, 234, 212, 0.22),
+      transparent 70%
+    ),
+    radial-gradient(
+      ellipse 60% 30% at 20% 105%,
+      rgba(251, 113, 133, 0.2),
+      transparent 70%
+    ),
+    radial-gradient(
+      ellipse 50% 25% at 85% 105%,
+      rgba(251, 146, 60, 0.15),
+      transparent 70%
+    );
+  --surface: rgba(4, 47, 60, 0.7);
+  --text: #e6fffb;
+  --muted: #7fbfc0;
+  --accent: #fb7185;
+  --accent-glow: rgba(251, 113, 133, 0.35);
+  --glass-border: rgba(94, 234, 212, 0.14);
+}
+
+.theme-reef::before,
+.theme-reef::after {
+  content: '';
+  position: fixed;
+  z-index: -1;
+  pointer-events: none;
+}
+
+/* Ljusstrålar: snedställda ränder som tonar bort nedåt och vajar fram och tillbaka */
+.theme-reef::before {
+  inset: 0 -15%;
+  background: repeating-linear-gradient(
+    100deg,
+    rgba(255, 255, 255, 0.045) 0 50px,
+    transparent 50px 150px
+  );
+  mask-image: linear-gradient(to bottom, #000, transparent 70%);
+  animation: reef-sway 9s ease-in-out infinite alternate;
+}
+/* Bubblor: små ringar som stiger */
+.theme-reef::after {
+  inset: 0;
+  background-image:
+    radial-gradient(
+      circle at 40px 300px,
+      transparent 3px,
+      rgba(230, 255, 251, 0.35) 3.5px,
+      transparent 4.5px
+    ),
+    radial-gradient(
+      circle at 180px 120px,
+      transparent 2px,
+      rgba(230, 255, 251, 0.3) 2.5px,
+      transparent 3.5px
+    ),
+    radial-gradient(
+      circle at 120px 380px,
+      transparent 4px,
+      rgba(230, 255, 251, 0.25) 4.5px,
+      transparent 5.5px
+    ),
+    radial-gradient(
+      circle at 220px 240px,
+      transparent 1.5px,
+      rgba(230, 255, 251, 0.35) 2px,
+      transparent 3px
+    );
+  background-size: 260px 400px;
+  animation: reef-bubbles 14s linear infinite;
+}
+
+@keyframes reef-sway {
+  from {
+    transform: translateX(-30px) skewX(-2deg);
+  }
+  to {
+    transform: translateX(30px) skewX(2deg);
+  }
+}
+@keyframes reef-bubbles {
+  to {
+    background-position: 0 -400px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .theme-snow::before,
+  .theme-snow::after,
+  .theme-reef::before,
+  .theme-reef::after {
+    animation: none;
+  }
+}
+
+/* ---------- Hälsning ---------- */
+#greeting {
+  color: var(--muted);
+  font-size: clamp(1rem, 2.6vw, 1.25rem);
+  line-height: 1.4;
+  letter-spacing: 0.02em;
+  margin-bottom: 4px;
+}
+
+/* ---------- Ljussken som följer musen ---------- */
+.glow-enabled .tile-logo::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: radial-gradient(
+    180px circle at var(--mx, 50%) var(--my, 50%),
+    color-mix(in srgb, var(--accent) 22%, rgba(255, 255, 255, 0.1)),
+    transparent 60%
+  );
+  opacity: 0;
+  transition: opacity 0.3s ease;
+  pointer-events: none;
+}
+.glow-enabled .tile:hover .tile-logo::after {
+  opacity: 1;
+}
+.tile-actions {
+  z-index: 1; /* över ljusskenet */
+}
+
+/* ---------- Inställningsmenyn ---------- */
+.settings-button {
+  position: fixed;
+  top: 16px;
+  right: 16px;
+  z-index: 3000;
+  width: 42px;
+  height: 42px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  border: 1px solid var(--glass-border);
+  background: var(--surface);
+  backdrop-filter: blur(12px);
+  color: var(--muted);
+  font-size: 1rem;
+  cursor: pointer;
+  transition:
+    color 0.2s ease,
+    border-color 0.2s ease;
+}
+.settings-button:hover,
+.settings-button[aria-expanded='true'] {
+  color: var(--text);
+  border-color: var(--accent);
+}
+
+.settings-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 3001;
+  background: rgba(0, 0, 0, 0.35);
+}
+
+.settings-panel {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 3002;
+  width: min(360px, 100vw);
+  overflow-y: auto;
+  box-sizing: border-box;
+  padding: 20px 22px 32px;
+  background: var(--surface);
+  border-left: 1px solid var(--glass-border);
+  backdrop-filter: blur(20px);
+  box-shadow: -20px 0 40px rgba(0, 0, 0, 0.4);
+  transform: translateX(105%);
+  transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.settings-panel.is-open {
+  transform: none;
+}
+
+.settings-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+.settings-header h2 {
+  margin: 0;
+  font-size: 1.15rem;
+}
+.settings-close {
+  width: 32px;
+  height: 32px;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+}
+.settings-close:hover {
+  color: var(--text);
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.settings-panel section {
+  padding: 16px 0;
+  border-top: 1px solid var(--glass-border);
+}
+.settings-panel h3 {
+  margin: 0 0 12px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.settings-themes {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+}
+.settings-hint {
+  margin: 8px 0 0;
+  font-size: 0.8rem;
+  line-height: 1.45;
+  color: var(--muted);
+}
+.settings-message {
+  margin: 12px 0 0;
+  padding: 10px 12px;
+  border-radius: 10px;
+  font-size: 0.85rem;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid var(--glass-border);
+}
+.settings-input {
+  width: 100%;
+  box-sizing: border-box;
+  margin-top: 8px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--glass-border);
+  background: rgba(0, 0, 0, 0.2);
+  color: var(--text);
+  font: inherit;
+}
+.settings-input:focus {
+  outline: none;
+  border-color: var(--accent);
+}
+.settings-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 10px;
+}
+.settings-actions button {
+  flex: 1;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--glass-border);
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--text);
+  font: inherit;
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+.settings-actions button:hover {
+  border-color: var(--accent);
+}
+
+/* Av/på-brytare */
+.toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 0;
+  cursor: pointer;
+}
+.toggle.is-disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.toggle input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+.toggle-track {
+  position: relative;
+  flex-shrink: 0;
+  width: 40px;
+  height: 22px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.12);
+  transition: background 0.2s ease;
+}
+.toggle-track::after {
+  content: '';
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #fff;
+  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.toggle input:checked + .toggle-track {
+  background: var(--accent);
+}
+.toggle input:checked + .toggle-track::after {
+  transform: translateX(18px);
+}
+.toggle input:focus-visible + .toggle-track {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* Menyn behåller alltid samma typsnitt, även i Matrix. Annars blir texten
+   bredare i monospace, raderna bryts annorlunda och allt hoppar när man
+   förhandsvisar teman. */
+.settings-panel,
+.settings-panel input,
+.settings-panel button {
+  font-family:
+    system-ui,
+    -apple-system,
+    BlinkMacSystemFont,
+    'Segoe UI',
+    Roboto,
+    sans-serif;
+  line-height: 1.4;
+}
+
+/* Övertoning mellan teman (View Transitions, se useTheme.ts).
+   Under övertoningen lägger webbläsaren ett osynligt lager med bilderna
+   överst på sidan. Utan pointer-events: none hamnar musen på det lagret,
+   sidan tror att musen lämnat bollen, tonar tillbaka, musen hittar bollen
+   igen... och så blinkar det i en loop. */
+::view-transition {
+  pointer-events: none;
+}
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 0.35s;
+  animation-timing-function: ease;
+}
+
+/* Bollarna i menyn: ingen storleksändring vid hover, bara en ring som
+   visar vilken man pekar på */
+.settings-themes .theme-swatch {
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+.settings-themes .theme-option:hover .theme-swatch {
+  transform: none;
+  border-color: rgba(255, 255, 255, 0.55);
+}
+.settings-themes .theme-option.is-active .theme-swatch {
+  border-color: var(--accent);
+}
+
+/* ===== Verktyg ===== */
+
+/* Siffran i hörnet på rutorna 1-9 */
+.tile-key {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 5px;
+  box-sizing: border-box;
+  display: grid;
+  place-items: center;
+  border-radius: 6px;
+  background: rgba(10, 12, 16, 0.45);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  opacity: 0.6;
+  pointer-events: none;
+  transition: opacity 0.2s ease;
+}
+.tile:hover .tile-key,
+.tile:focus-visible .tile-key {
+  opacity: 1;
+  color: var(--text);
+}
+
+/* Nyligen stängda flikar, hopfällbar lista nere till vänster.
+   Ingen panel: bara dämpad text som smälter in i bakgrunden och
+   blir tydligare när musen är över den. */
+.recent {
+  position: fixed;
+  left: 12px;
+  bottom: 12px;
+  z-index: 2000; /* under inställningarna (3000) */
+  width: min(300px, calc(100vw - 92px)); /* plats för anteckningsknappen till höger */
+  opacity: 0.55;
+  transition: opacity 0.25s ease;
+}
+.recent:hover,
+.recent:focus-within {
+  opacity: 1;
+}
+.recent-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 8px;
+  border: none;
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  font-size: 0.75rem;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.6);
+}
+.recent-toggle:hover,
+.recent-toggle:focus-visible {
+  color: var(--text);
+  outline: none;
+}
+.recent-count {
+  font-size: 0.7rem;
+  opacity: 0.7;
+}
+.recent-chevron {
+  font-size: 0.65rem;
+  transition: transform 0.2s ease;
+}
+.recent-toggle[aria-expanded='true'] .recent-chevron {
+  transform: rotate(180deg);
+}
+.recent-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.recent-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 34px;
+  padding: 0 8px;
+  box-sizing: border-box;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  font-size: 0.8rem;
+  text-align: left;
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.6);
+  cursor: pointer;
+  transition:
+    color 0.15s ease,
+    background 0.15s ease;
+}
+.recent-item:hover,
+.recent-item:focus-visible {
+  color: var(--text);
+  background: rgba(255, 255, 255, 0.05);
+  outline: none;
+}
+.recent-item img {
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
+  opacity: 0.8;
+}
+.recent-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.recent-time {
+  flex-shrink: 0;
+  font-size: 0.7rem;
+  opacity: 0.7;
+}
+
+/* Snabbanteckning nere till höger */
+.note {
+  position: fixed;
+  right: 16px;
+  bottom: 16px;
+  z-index: 2000; /* under inställningarna (3000) */
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 10px;
+}
+.note-button {
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  border: 1px solid var(--glass-border);
+  background: var(--surface);
+  backdrop-filter: blur(12px);
+  color: var(--muted);
+  font-size: 1rem;
+  cursor: pointer;
+  transition:
+    color 0.2s ease,
+    border-color 0.2s ease;
+}
+.note-button:hover,
+.note-button[aria-expanded='true'] {
+  color: var(--text);
+  border-color: var(--accent);
+}
+.note-panel {
+  width: min(340px, calc(100vw - 32px));
+  padding: 12px;
+  box-sizing: border-box;
+  border-radius: 16px;
+  border: 1px solid var(--glass-border);
+  background: var(--surface);
+  backdrop-filter: blur(20px);
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
+  animation: noteIn 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.note-text {
+  display: block;
+  width: 100%;
+  height: 220px;
+  box-sizing: border-box;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--glass-border);
+  background: rgba(0, 0, 0, 0.2);
+  color: var(--text);
+  font: inherit;
+  font-size: 0.9rem;
+  line-height: 1.5;
+  resize: vertical;
+}
+.note-text:focus {
+  outline: none;
+  border-color: var(--accent);
+}
+.note-footer {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 8px;
+  font-size: 0.75rem;
+  color: var(--muted);
+}
+@keyframes noteIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .note-panel {
+    animation: none;
+  }
+  .recent-chevron {
+    transition: none;
+  }
+}
+
+/* Trycker man på ändra/ta bort ska rutan INTE sjunka ner (.tile:active).
+   Annars glider knappen undan under musen, klicket landar på rutan och
+   länken öppnas i stället. */
+.tile:has(.tile-actions:active) .tile-logo {
+  transform: translateY(-18px);
+}
+
+/* Fältet för ikon-URL i lägg till/ändra-dialogen */
+.dialog-hint {
+  margin: -6px 0 14px 4px;
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+
+/* Egen ikon i lägg till/ändra-dialogen */
+.dialog-icon {
+  display: flex;
+  align-items: center;
+  margin-bottom: 6px;
+}
+.dialog-icon img {
+  width: 36px;
+  height: 36px;
+  margin-right: 12px;
+  object-fit: contain;
+}
+.dialog-hint.is-error {
+  color: #f87171;
 }

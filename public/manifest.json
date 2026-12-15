@@ -11,5 +11,11 @@
   "icons": {
     "32": "logo/favicon-32.png",
     "128": "logo/icon-128.png"
-  }
+  },
+  "permissions": [
+    "storage",
+    "sessions",
+    "tabs"
+  ],
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAtxtbHt6KIrg5kpFOqjvP5aalHLkqGyl1u2hcDV2jnyVD7U/2HJvrVKInxtl4oAFNs3AGADZE0iLfo+zpiwhwRxJJcaSpf69UivzKymxMjbctD5wNBcp4Ug66W2Dq0Hy4FCzRbs7sa3E3ebDviG4Gv872FTIhhETUhlbK2tNJEkvmEguHaAj30H+D7LTpXy3MGpnNX10rVyHfvUX/ldqsPKBBTvGovnpppVaZJ86pz4cWRbSPVlaVaxLQW6uXKV2mFvZ3fwHfNJ6Q3wv/uqN4JdM0jhNocgU9124sz3lXnOTQw2Uub+6RsB/fF+kAek/qKBfDmVHjBM5W6jwghlXHwQIDAQAB"
 }
