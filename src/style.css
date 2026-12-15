@@ -894,3 +894,48 @@ body {
   --accent-glow: rgba(212, 163, 115, 0.3);
   --glass-border: rgba(212, 163, 115, 0.1);
 }
+
+/* ---------- React-versionen ---------- */
+
+/* Samma radhöjd i alla teman, så att inget hoppar när typsnittet byts */
+#clock {
+  line-height: 1.1;
+}
+#date,
+#theme-button,
+#search,
+.tile-name {
+  line-height: 1.4;
+}
+
+/* Ändra-knappen, samma stil som ta bort-knappen */
+.tile-edit {
+  position: absolute;
+  top: 6px;
+  right: 30px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.6);
+  color: var(--text);
+  border: none;
+  cursor: pointer;
+  opacity: 0;
+  font-size: 9px;
+}
+.tile-edit:hover {
+  background: var(--accent);
+  color: var(--bg);
+}
+.tile-custom:hover .tile-edit {
+  opacity: 1;
+}
+
+/* Drag and drop */
+.tile.is-dragging {
+  opacity: 0.35;
+}
+.tile.is-drag-over .tile-logo {
+  border-color: var(--accent);
+  box-shadow: 0 0 20px var(--accent-glow);
+}

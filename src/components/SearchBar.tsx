@@ -1,3 +1,5 @@
+import { useEffect, useRef } from 'react'
+
 type Props = {
   search: string
   setSearch: (value: string) => void
@@ -5,6 +7,21 @@ type Props = {
 }
 
 export function SearchBar({ search, setSearch, onSubmit }: Props) {
+  const inputRef = useRef<HTMLInputElement>(null)
+
+  // "/" hoppar till sökfältet, om man inte redan skriver i ett fält
+  useEffect(() => {
+    function onKey(e: KeyboardEvent) {
+      const tag = document.activeElement?.tagName
+      if (e.key === '/' && tag !== 'INPUT' && tag !== 'TEXTAREA') {
+        e.preventDefault()
+        inputRef.current?.focus()
+      }
+    }
+    document.addEventListener('keydown', onKey)
+    return () => document.removeEventListener('keydown', onKey)
+  }, [])
+
   return (
     <div className="search-wrapper">
       <form
@@ -16,6 +33,7 @@ export function SearchBar({ search, setSearch, onSubmit }: Props) {
       >
         <div className="search-input-wrapper">
           <input
+            ref={inputRef}
             id="search"
             type="search"
             placeholder="Sök..."

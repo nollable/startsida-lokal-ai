@@ -2,14 +2,19 @@ import { useState } from 'react'
 import { Clock } from './components/Clock'
 import { SearchBar } from './components/SearchBar'
 import { SpeedDial } from './components/SpeedDial'
-import { LINKS } from './data/links'
+import { ThemePicker } from './components/ThemePicker'
+import { TileDialog } from './components/TileDialog'
+import { useTiles } from './hooks/useTiles'
+import type { Tile } from './types'
 
 export default function App() {
   const [search, setSearch] = useState('')
-  const links = LINKS.flatMap(group => group.items)
+  const { tiles, add, update, remove, move } = useTiles()
+  // null = stängd, 'new' = lägg till, en Tile = ändra den
+  const [editing, setEditing] = useState<Tile | 'new' | null>(null)
 
-  const visible = links.filter(link =>
-    link.name.toLowerCase().includes(search.toLowerCase())
+  const visible = tiles.filter(tile =>
+    tile.name.toLowerCase().includes(search.toLowerCase())
   )
 
   // Enter i sökfältet: en träff öppnas, annars sök på DuckDuckGo
@@ -25,15 +30,41 @@ export default function App() {
     }
   }
 
+  function handleSave(name: string, url: string) {
+    if (editing === 'new') {
+      add(name, url)
+    } else if (editing) {
+      update(editing.id, name, url)
+    }
+    setEditing(null)
+  }
+
   return (
     <>
-      <Clock />
+      <header id="clock-area">
+        <Clock />
+        <ThemePicker />
+      </header>
       <SearchBar
         search={search}
         setSearch={setSearch}
         onSubmit={handleSubmit}
       />
-      <SpeedDial links={visible} />
+      <SpeedDial
+        tiles={visible}
+        canDrag={search === ''}
+        onMove={move}
+        onEdit={setEditing}
+        onRemove={remove}
+        onAdd={() => setEditing('new')}
+      />
+      {editing && (
+        <TileDialog
+          tile={editing === 'new' ? undefined : editing}
+          onSave={handleSave}
+          onClose={() => setEditing(null)}
+        />
+      )}
     </>
   )
 }

@@ -18,7 +18,7 @@ export function Clock() {
   }, []) // Den tomma arrayen [] betyder att detta bara körs EN gång när komponenten laddas
 
   return (
-    <header id="clock-area">
+    <>
       {/* Här visar vi tiden (HH:MM) */}
       <div id="clock">
         {now.toLocaleTimeString('sv-SE', {
@@ -35,6 +35,6 @@ export function Clock() {
           month: 'long',
         })}
       </div>
-    </header>
+    </>
   )
 }
