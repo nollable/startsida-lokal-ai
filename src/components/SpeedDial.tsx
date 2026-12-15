@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useLayoutEffect, useRef, useState } from 'react'
 import type { Tile } from '../types'
 import { AddTile } from './AddTile'
 import { LinkTile } from './LinkTile'
@@ -6,41 +6,139 @@ import { LinkTile } from './LinkTile'
 type Props = {
   tiles: Tile[]
   canDrag: boolean // av medan man söker, annars blir ordningen förvirrande
-  onMove: (fromId: string, toId: string) => void
+  onReorder: (ids: string[]) => void
   onEdit: (tile: Tile) => void
   onRemove: (id: string) => void
   onAdd: () => void
 }
 
-export function SpeedDial({ tiles, canDrag, onMove, onEdit, onRemove, onAdd }: Props) {
+// En rutas plats på sidan (i sidkoordinater, så att scroll inte stör)
+type Box = { left: number; top: number; right: number; bottom: number }
+
+function pageBox(el: HTMLElement): Box {
+  const r = el.getBoundingClientRect()
+  return {
+    left: r.left + window.scrollX,
+    top: r.top + window.scrollY,
+    right: r.right + window.scrollX,
+    bottom: r.bottom + window.scrollY,
+  }
+}
+
+export function SpeedDial({ tiles, canDrag, onReorder, onEdit, onRemove, onAdd }: Props) {
   const [dragId, setDragId] = useState<string | null>(null)
-  const [overId, setOverId] = useState<string | null>(null)
+  // Förhandsordningen medan man drar. null = ingen drag pågår, visa tiles som de är.
+  const [order, setOrder] = useState<string[] | null>(null)
+
+  const nodes = useRef(new Map<string, HTMLAnchorElement>()) // DOM-elementen
+  const slots = useRef(new Map<string, Box>()) // var varje ruta HÖR HEMMA (utan animering)
+  const before = useRef<Map<string, Box> | null>(null) // var rutorna SYNS precis före en ändring
+
+  const byId = new Map(tiles.map(tile => [tile.id, tile]))
+  const shown = order ? order.flatMap(id => byId.get(id) ?? []) : tiles
+
+  // Spara var rutorna syns just nu, mitt i en ev. pågående animering
+  function captureVisible() {
+    const map = new Map<string, Box>()
+    nodes.current.forEach((el, id) => map.set(id, pageBox(el)))
+    before.current = map
+  }
+
+  // FLIP-animering efter varje omritning
+  useLayoutEffect(() => {
+    const from = before.current ?? slots.current
+    before.current = null
+    const nextSlots = new Map<string, Box>()
+
+    nodes.current.forEach((el, id) => {
+      // Avbryt gammal animering så att vi mäter rutans riktiga plats
+      el.getAnimations().forEach(a => a.cancel())
+      const to = pageBox(el)
+      nextSlots.set(id, to)
+
+      const prev = from.get(id)
+      if (!prev) return
+      const dx = prev.left - to.left
+      const dy = prev.top - to.top
+      if (Math.abs(dx) < 1 && Math.abs(dy) < 1) return
+
+      el.animate(
+        [{ transform: `translate(${dx}px, ${dy}px)` }, { transform: 'none' }],
+        { duration: 220, easing: 'cubic-bezier(0.2, 0, 0, 1)' }
+      )
+    })
+
+    slots.current = nextSlots
+  })
+
+  // Vilken ruta är musen över? Vi jämför med platserna där rutorna HÖR HEMMA,
+  // inte där de syns just nu. Annars hittar musen rutor som är på väg förbi
+  // mitt i animeringen, och då börjar allt flimra fram och tillbaka.
+  function tileAt(x: number, y: number): string | null {
+    for (const [id, box] of slots.current) {
+      if (x >= box.left && x <= box.right && y >= box.top && y <= box.bottom) {
+        return id
+      }
+    }
+    return null // mellanrum: gör ingenting
+  }
+
+  function handleDragOver(x: number, y: number) {
+    if (!dragId) return
+    const overId = tileAt(x, y)
+    if (!overId || overId === dragId) return
+
+    const ids = order ?? tiles.map(tile => tile.id)
+    const from = ids.indexOf(dragId)
+    const to = ids.indexOf(overId)
+    if (from === -1 || to === -1) return
+
+    const next = [...ids]
+    next.splice(from, 1)
+    next.splice(to, 0, dragId)
+    captureVisible()
+    setOrder(next)
+  }
 
   function endDrag() {
+    captureVisible() // så att rutorna glider tillbaka om man avbryter
     setDragId(null)
-    setOverId(null)
+    setOrder(null)
   }
 
   return (
     <main id="links">
       {tiles.length === 0 && <div id="no-results">Inga resultat hittades</div>}
-      <div className="tiles">
-        {tiles.map(tile => (
+      <div
+        className="tiles"
+        onDragOver={e => {
+          if (!dragId) return
+          e.preventDefault() // krävs för att släpp ska tillåtas
+          handleDragOver(e.pageX, e.pageY)
+        }}
+        onDrop={e => {
+          e.preventDefault()
+          if (order) onReorder(order) // spara förhandsordningen på riktigt
+          setDragId(null)
+          setOrder(null)
+        }}
+      >
+        {shown.map(tile => (
           <LinkTile
             key={tile.id}
+            ref={el => {
+              if (el) nodes.current.set(tile.id, el)
+              else nodes.current.delete(tile.id)
+            }}
             tile={tile}
             onEdit={() => onEdit(tile)}
             onRemove={() => onRemove(tile.id)}
             draggable={canDrag}
             isDragging={dragId === tile.id}
-            isDragOver={overId === tile.id && dragId !== tile.id}
             onDragStart={() => setDragId(tile.id)}
-            onDragOver={() => setOverId(tile.id)}
-            onDrop={() => {
-              if (dragId) onMove(dragId, tile.id)
-              endDrag()
+            onDragEnd={() => {
+              if (dragId) endDrag() // släpptes utanför rutnätet
             }}
-            onDragEnd={endDrag}
           />
         ))}
         <AddTile onClick={onAdd} />

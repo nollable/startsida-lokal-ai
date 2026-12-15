@@ -1,17 +1,15 @@
-import type { DragEvent } from 'react'
+import type { DragEvent, Ref } from 'react'
 import type { Tile } from '../types'
 
 type Props = {
   tile: Tile
   onEdit: () => void
   onRemove: () => void
+  ref?: Ref<HTMLAnchorElement> // SpeedDial behöver elementet för animeringen
   // Drag and drop, skickas in från SpeedDial
   draggable: boolean
   isDragging: boolean
-  isDragOver: boolean
   onDragStart: () => void
-  onDragOver: () => void
-  onDrop: () => void
   onDragEnd: () => void
 }
 
@@ -25,33 +23,33 @@ function faviconUrl(url: string): string {
   }
 }
 
-export function LinkTile(props: Props) {
-  const { tile, onEdit, onRemove } = props
+export function LinkTile({
+  tile,
+  onEdit,
+  onRemove,
+  ref,
+  draggable,
+  isDragging,
+  onDragStart,
+  onDragEnd,
+}: Props) {
   const src = tile.logo ? tile.logo : faviconUrl(tile.url)
 
   const classes = ['tile', 'tile-custom']
-  if (props.isDragging) classes.push('is-dragging')
-  if (props.isDragOver) classes.push('is-drag-over')
+  if (isDragging) classes.push('is-dragging')
 
   return (
     <a
+      ref={ref}
       className={classes.join(' ')}
       href={tile.url}
-      draggable={props.draggable}
+      draggable={draggable}
       onDragStart={(e: DragEvent) => {
         e.dataTransfer.effectAllowed = 'move'
-        props.onDragStart()
+        e.dataTransfer.setData('text/plain', tile.id)
+        onDragStart()
       }}
-      onDragOver={(e: DragEvent) => {
-        if (!props.draggable) return
-        e.preventDefault() // krävs för att släpp ska tillåtas
-        props.onDragOver()
-      }}
-      onDrop={(e: DragEvent) => {
-        e.preventDefault()
-        props.onDrop()
-      }}
-      onDragEnd={props.onDragEnd}
+      onDragEnd={onDragEnd}
     >
       <div className="tile-logo" style={{ backgroundColor: tile.bg }}>
         <img
@@ -65,33 +63,38 @@ export function LinkTile(props: Props) {
             }
           }}
         />
+
+        {/* Knapparna ligger i loggrutan så att de följer med när den lyfts */}
+        <div className="tile-actions">
+          <button
+            type="button"
+            className="tile-action tile-action-edit"
+            title="Ändra"
+            aria-label={`Ändra ${tile.name}`}
+            onClick={e => {
+              e.preventDefault() // öppna inte länken
+              e.stopPropagation()
+              onEdit()
+            }}
+          >
+            <i className="fa-solid fa-pen"></i>
+          </button>
+          <button
+            type="button"
+            className="tile-action tile-action-remove"
+            title="Ta bort"
+            aria-label={`Ta bort ${tile.name}`}
+            onClick={e => {
+              e.preventDefault()
+              e.stopPropagation()
+              onRemove()
+            }}
+          >
+            <i className="fa-solid fa-trash-can"></i>
+          </button>
+        </div>
       </div>
       <span className="tile-name">{tile.name}</span>
-
-      <button
-        type="button"
-        className="tile-edit"
-        title="Ändra"
-        onClick={e => {
-          e.preventDefault() // öppna inte länken
-          e.stopPropagation()
-          onEdit()
-        }}
-      >
-        <i className="fa-solid fa-pen"></i>
-      </button>
-      <button
-        type="button"
-        className="tile-remove"
-        title="Ta bort"
-        onClick={e => {
-          e.preventDefault()
-          e.stopPropagation()
-          if (confirm(`Ta bort ${tile.name}?`)) onRemove()
-        }}
-      >
-        ×
-      </button>
     </a>
   )
 }
