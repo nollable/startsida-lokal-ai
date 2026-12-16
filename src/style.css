@@ -1901,3 +1901,58 @@ body {
 .dialog-hint.is-error {
   color: #f87171;
 }
+
+/* ---------- Hover, mac-känsla ----------
+   Fjädrande rörelse med en liten översväng, lyft + förstoring i stället för
+   bara lyft, skuggor i flera lager och en ljus kant upptill som på macOS. */
+:root {
+  --ease-spring: linear(
+    0, 0.06 2.1%, 0.25 4.6%, 0.53 8.1%, 0.82 12.5%, 1.01 17%, 1.09 21%,
+    1.1 24.6%, 1.07 29%, 1.02 35%, 0.99 42%, 0.985 50%, 1 66%, 1
+  );
+}
+
+.tile-logo {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    0 1px 2px rgba(0, 0, 0, 0.12),
+    0 4px 12px -2px rgba(0, 0, 0, 0.14);
+  transition:
+    transform 0.55s var(--ease-spring),
+    box-shadow 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.25s ease,
+    --tile-tint 0.35s ease;
+}
+.tile-logo img {
+  transition: transform 0.6s var(--ease-spring);
+}
+
+.tile:hover .tile-logo {
+  transform: translateY(-6px) scale(1.06);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.18),
+    0 2px 4px rgba(0, 0, 0, 0.1),
+    0 12px 24px -6px rgba(0, 0, 0, 0.28),
+    0 28px 48px -16px rgba(0, 0, 0, 0.35),
+    0 0 24px -8px var(--accent-glow);
+}
+.tile:hover .tile-logo img {
+  transform: scale(1.08);
+}
+
+/* Klick: sjunk snabbt, fjädra tillbaka när man släpper */
+.tile:active .tile-logo {
+  transform: translateY(-1px) scale(0.96);
+  transition-duration: 0.12s;
+  transition-timing-function: ease-out;
+}
+.tile:has(.tile-actions:active) .tile-logo {
+  transform: translateY(-6px) scale(1.06);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tile-logo,
+  .tile-logo img {
+    transition: none;
+  }
+}
