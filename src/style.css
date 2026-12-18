@@ -369,70 +369,50 @@ body {
   }
 }
 
+/* Vädret nere till höger. Infällt som "Nyligen stängda": genomskinligt och
+   utan ruta. Utfällt får det glasbakgrund och full opacitet. Bara färger,
+   skugga och opacitet tonas, så inget hoppar eller blinkar. */
 #weather {
   position: fixed;
-  right: 24px;
-  bottom: 24px;
-  width: 260px;
-  padding: 14px 20px 24px;
-  background: var(--surface);
-  backdrop-filter: blur(16px);
-  border: 1px solid var(--glass-border);
+  right: 16px;
+  bottom: 16px;
+  width: 300px;
+  box-sizing: border-box;
+  padding: 14px 18px 22px;
+  border: 1px solid transparent;
   border-radius: var(--radius);
-  box-shadow:
-    0 10px 15px -3px rgba(0, 0, 0, 0.3),
-    0 4px 6px -2px rgba(0, 0, 0, 0.2),
-    0 0 20px rgba(0, 0, 0, 0.1);
+  background: transparent;
+  box-shadow: 0 0 0 rgba(0, 0, 0, 0);
   font-size: 0.85rem;
-  opacity: 0.85;
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.6);
+  opacity: 0.55;
   z-index: 1000;
+  cursor: pointer;
+  animation: weatherIn 0.6s ease-out;
   transition:
     opacity 0.3s ease,
-    transform 0.3s ease,
-    box-shadow 0.3s ease;
-  cursor: pointer;
-}
-
-#weather:empty {
-  display: none;
-}
-
-/* Tunn CSS-pil längst ned */
-#weather::after {
-  content: '';
-  position: absolute;
-  bottom: 9px;
-  left: 50%;
-  width: 8px;
-  height: 8px;
-  border-right: 1.5px solid var(--muted);
-  border-bottom: 1.5px solid var(--muted);
-  transform: translateX(-50%) rotate(45deg);
-  opacity: 0.4;
-  transition:
-    transform 0.35s ease,
-    opacity 0.2s ease;
-}
-
-#weather:empty::after {
-  content: none;
-}
-
-#weather:hover::after,
-#weather:focus-visible::after {
-  opacity: 1;
-}
-
-#weather.is-expanded::after {
-  bottom: 6px;
-  transform: translateX(-50%) rotate(225deg);
+    background-color 0.35s ease,
+    border-color 0.35s ease,
+    box-shadow 0.35s ease,
+    backdrop-filter 0.35s ease;
 }
 
 #weather:hover,
 #weather:focus-visible {
+  opacity: 0.85;
+}
+
+#weather.is-expanded {
   opacity: 1;
-  transform: translateY(-4px);
-  box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.4);
+  background:
+    radial-gradient(120% 60% at 0% 0%, var(--accent-glow), transparent 60%),
+    var(--surface);
+  border-color: var(--glass-border);
+  backdrop-filter: blur(16px);
+  text-shadow: none;
+  box-shadow:
+    0 10px 15px -3px rgba(0, 0, 0, 0.3),
+    0 4px 6px -2px rgba(0, 0, 0, 0.2);
 }
 
 #weather:focus-visible {
@@ -440,25 +420,62 @@ body {
   outline-offset: 2px;
 }
 
+/* Tunn CSS-pil längst ned: uppåt när infällt, nedåt när utfällt */
+#weather::after {
+  content: '';
+  position: absolute;
+  bottom: 7px;
+  left: 50%;
+  width: 7px;
+  height: 7px;
+  border-right: 1.5px solid var(--muted);
+  border-bottom: 1.5px solid var(--muted);
+  transform: translateX(-50%) rotate(225deg);
+  opacity: 0;
+  transition:
+    transform 0.35s ease,
+    opacity 0.2s ease;
+}
+
+#weather:hover::after,
+#weather:focus-visible::after {
+  opacity: 0.6;
+}
+
+#weather.is-expanded::after {
+  bottom: 9px;
+  transform: translateX(-50%) rotate(45deg);
+}
+
+@keyframes weatherIn {
+  from {
+    opacity: 0;
+  }
+}
+
 .weather-location {
-  font-size: 0.7rem;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.68rem;
   font-weight: 700;
   color: var(--accent);
   text-transform: uppercase;
-  letter-spacing: 1px;
-  margin-bottom: 2px;
+  letter-spacing: 0.12em;
 }
 
 .weather-main {
-  display: flex;
+  display: grid;
+  grid-template-columns: auto 1fr auto;
   align-items: center;
-  gap: 14px;
+  gap: 12px;
 }
 
 .weather-now {
-  font-size: 2rem;
+  font-size: 2.3rem;
   font-weight: 800;
   line-height: 1.1;
+  letter-spacing: -0.02em;
   white-space: nowrap;
 }
 
@@ -468,20 +485,22 @@ body {
 
 .weather-summary {
   min-width: 0;
-  line-height: 1.35;
+  line-height: 1.4;
 }
 
 .weather-desc {
   color: var(--text);
   font-size: 0.9rem;
+  font-weight: 500;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
 .weather-icon {
-  margin-right: 6px;
+  font-size: 1.7rem;
   color: var(--accent);
+  filter: drop-shadow(0 0 10px var(--accent-glow));
 }
 
 .weather-meta {
@@ -513,7 +532,8 @@ body {
   }
 }
 
-/* Utfällning: grid-rader 0fr → 1fr */
+/* ---------- Utfällt läge ---------- */
+
 .weather-details {
   display: grid;
   grid-template-rows: 0fr;
@@ -533,31 +553,44 @@ body {
   min-height: 0;
 }
 
+/* Timmarna som små kort, "Nu" markerat med accentfärgen */
 .weather-hours {
   display: grid;
   grid-template-columns: repeat(6, 1fr);
-  margin-top: 10px;
-  padding-top: 8px;
-  border-top: 1px solid var(--glass-border);
+  gap: 4px;
+  margin-top: 14px;
 }
 
 .weather-hour {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 2px;
-  line-height: 1.3;
+  gap: 3px;
+  padding: 8px 0 7px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.04);
+  line-height: 1.2;
+}
+
+.weather-hour.is-now {
+  background: color-mix(in srgb, var(--accent) 16%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 35%, transparent);
 }
 
 .w-time {
-  font-size: 0.65rem;
+  font-size: 0.62rem;
   color: var(--muted);
 }
 
-.w-icon {
-  font-size: 0.75rem;
+.weather-hour.is-now .w-time {
   color: var(--accent);
-  opacity: 0.8;
+  font-weight: 700;
+}
+
+.w-icon {
+  font-size: 0.85rem;
+  color: var(--accent);
+  margin: 2px 0;
 }
 
 .w-temp {
@@ -567,88 +600,115 @@ body {
 }
 
 .w-precip {
-  font-size: 0.6rem;
+  font-size: 0.58rem;
+  color: #7dd3fc;
+}
+
+.w-precip.is-dry {
+  opacity: 0.35;
   color: var(--muted);
 }
 
+/* Dagarna med en temperaturstapel, som i telefonens väderapp */
 .weather-days {
-  margin-top: 8px;
-  padding-top: 6px;
-  border-top: 1px solid var(--glass-border);
+  margin-top: 12px;
+  padding: 4px 10px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.03);
 }
 
 .weather-day {
   display: grid;
-  grid-template-columns: 36px 1fr auto;
+  grid-template-columns: 38px 18px 30px 1fr 30px;
   align-items: center;
-  padding: 2px 0;
-  font-size: 0.75rem;
+  gap: 6px;
+  padding: 6px 0;
+  font-size: 0.76rem;
 }
 
-.weather-day .w-day {
+.weather-day + .weather-day {
+  border-top: 1px solid var(--glass-border);
+}
+
+.w-day {
   text-transform: capitalize;
+  color: var(--text);
 }
 
-.weather-day .w-symbol {
+.w-day-icon {
+  text-align: center;
+  color: var(--accent);
+  font-size: 0.8rem;
+}
+
+.w-min,
+.w-max {
+  font-variant-numeric: tabular-nums;
+}
+
+.w-min {
   color: var(--muted);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.weather-day .w-day-icon {
-  margin-right: 4px;
-}
-
-.weather-day .w-temp {
-  font-size: 0.75rem;
   text-align: right;
-  padding-left: 8px;
 }
 
-/* Raden "Uppdaterad 08:40 · SMHI" */
+.w-max {
+  color: var(--text);
+  font-weight: 600;
+}
+
+.w-bar {
+  position: relative;
+  height: 4px;
+  border-radius: 2px;
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.w-bar-fill {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  border-radius: 2px;
+  background: linear-gradient(90deg, #7dd3fc, var(--accent));
+  transition:
+    left 0.4s ease,
+    right 0.4s ease;
+}
+
 .weather-footer {
-  margin-top: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 10px;
   font-size: 0.65rem;
   color: var(--muted);
-  text-align: right;
 }
 
 .weather-refresh {
-  padding: 0;
-  background: none;
-  border: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  border: 1px solid var(--glass-border);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.04);
   font: inherit;
   color: inherit;
   cursor: pointer;
-  opacity: 0.7;
   transition:
-    opacity 0.2s ease,
-    color 0.2s ease;
+    color 0.2s ease,
+    border-color 0.2s ease;
 }
 
 .weather-refresh:hover,
 .weather-refresh:focus-visible {
-  opacity: 1;
   color: var(--text);
+  border-color: var(--accent);
+  outline: none;
 }
 
 .weather-refresh.is-stale {
   color: #fbbf24;
-  opacity: 1;
-}
-
-.weather-refresh-icon {
-  display: inline-block;
-  margin-left: 3px;
-  opacity: 0;
-  transition: opacity 0.2s ease;
-}
-
-.weather-refresh:hover .weather-refresh-icon,
-.weather-refresh:focus-visible .weather-refresh-icon,
-.weather-refresh.is-loading .weather-refresh-icon {
-  opacity: 1;
+  border-color: rgba(251, 191, 36, 0.4);
 }
 
 .weather-refresh.is-loading .weather-refresh-icon {
@@ -665,12 +725,8 @@ body {
 }
 
 .weather-source {
-  opacity: 0.7;
-}
-
-.weather-source::before {
-  content: '·';
-  margin: 0 4px;
+  opacity: 0.6;
+  letter-spacing: 0.08em;
 }
 
 @media (max-width: 900px) {
@@ -679,21 +735,6 @@ body {
   }
 }
 
-/* Animation när widgeten laddas */
-@keyframes weatherFadeIn {
-  from {
-    opacity: 0;
-    transform: translateY(10px);
-  }
-  to {
-    opacity: 0.75;
-    transform: translateY(0);
-  }
-}
-
-.animate-in {
-  animation: weatherFadeIn 0.6s ease-out;
-}
 
 /* Lägg till regler för .tile-add och #add-link-dialog */
 .tile-add {
@@ -1698,7 +1739,7 @@ body {
   left: 12px;
   bottom: 12px;
   z-index: 2000; /* under inställningarna (3000) */
-  width: min(300px, calc(100vw - 92px)); /* plats för anteckningsknappen till höger */
+  width: min(300px, calc(100vw - 32px));
   opacity: 0.55;
   transition: opacity 0.25s ease;
 }
@@ -1737,7 +1778,26 @@ body {
 .recent-toggle[aria-expanded='true'] .recent-chevron {
   transform: rotate(180deg);
 }
+/* Listan glider fram i stället för att dyka upp: höjden går från 0 till
+   innehållets höjd (grid-trick), samtidigt som den tonas in och lyfts lite. */
+.recent-body {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transform: translateY(6px);
+  transition:
+    grid-template-rows 0.3s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.25s ease,
+    transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.recent-body.is-open {
+  grid-template-rows: 1fr;
+  opacity: 1;
+  transform: none;
+}
 .recent-list {
+  min-height: 0;
+  overflow: hidden;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -1791,11 +1851,11 @@ body {
 /* Snabbanteckning nere till höger */
 .note {
   position: fixed;
-  right: 16px;
-  bottom: 16px;
+  top: 16px;
+  right: 68px; /* bredvid inställningsknappen */
   z-index: 2000; /* under inställningarna (3000) */
   display: flex;
-  flex-direction: column;
+  flex-direction: column-reverse; /* knappen överst, panelen fälls ut nedåt */
   align-items: flex-end;
   gap: 10px;
 }
@@ -1860,15 +1920,22 @@ body {
 @keyframes noteIn {
   from {
     opacity: 0;
-    transform: translateY(8px);
+    transform: translateY(-8px);
   }
 }
 @media (prefers-reduced-motion: reduce) {
   .note-panel {
     animation: none;
   }
-  .recent-chevron {
+  .recent-chevron,
+  .recent-body,
+  #weather,
+  #weather::after,
+  .weather-details {
     transition: none;
+  }
+  #weather {
+    animation: none;
   }
 }
 

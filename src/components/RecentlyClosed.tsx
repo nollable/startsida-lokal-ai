@@ -25,7 +25,8 @@ export function RecentlyClosed({ items, onRestore }: Props) {
         <span className="recent-count">{items.length}</span>
         <i className="fa-solid fa-chevron-up recent-chevron"></i>
       </button>
-      {!collapsed && (
+      {/* Listan finns alltid, så den kan glida fram. inert = går inte att tabba in i den när den är ihopfälld */}
+      <div className={collapsed ? 'recent-body' : 'recent-body is-open'} inert={collapsed}>
         <ul className="recent-list">
           {items.map(item => (
             <li key={item.sessionId}>
@@ -42,7 +43,7 @@ export function RecentlyClosed({ items, onRestore }: Props) {
             </li>
           ))}
         </ul>
-      )}
+      </div>
     </section>
   )
 }

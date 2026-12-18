@@ -142,6 +142,25 @@ export function SettingsMenu({
         </section>
 
         <section>
+          <h3>Väder</h3>
+          <Toggle
+            label="Väderwidget"
+            checked={settings.weather}
+            onChange={weather => updateSettings({ weather })}
+          />
+          {settings.weather && (
+            <Toggle
+              label="Använd min position"
+              checked={settings.weatherGeo}
+              onChange={weatherGeo => updateSettings({ weatherGeo })}
+            />
+          )}
+          <p className="settings-hint">
+            Utan position visas standardplatsen. Data från SMHI, uppdateras var 30:e minut.
+          </p>
+        </section>
+
+        <section>
           <h3>Verktyg</h3>
           <Toggle
             label="Siffrorna 1-9 öppnar rutorna"

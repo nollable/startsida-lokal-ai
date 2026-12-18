@@ -8,6 +8,7 @@ import { SearchBar } from './components/SearchBar'
 import { SpeedDial } from './components/SpeedDial'
 import { SettingsMenu } from './components/SettingsMenu'
 import { TileDialog } from './components/TileDialog'
+import { WeatherWidget } from './components/WeatherWidget'
 import { useRecentlyClosed } from './hooks/useRecentlyClosed'
 import { useSettings } from './hooks/useSettings'
 import { useTheme } from './hooks/useTheme'
@@ -69,6 +70,7 @@ export default function App() {
         settings={settings}
         updateSettings={updateSettings}
       />
+      {settings.weather && <WeatherWidget useGeo={settings.weatherGeo} />}
       <header id="clock-area">
         {settings.greeting && <Greeting name={settings.name} />}
         <Clock />

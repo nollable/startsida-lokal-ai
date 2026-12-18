@@ -6,7 +6,8 @@
     "newtab": "index.html"
   },
   "host_permissions": [
-    "https://opendata-download-metfcst.smhi.se/*"
+    "https://opendata-download-metfcst.smhi.se/*",
+    "https://api.bigdatacloud.net/*"
   ],
   "icons": {
     "32": "logo/favicon-32.png",
@@ -14,6 +15,7 @@
   },
   "permissions": [
     "storage",
+    "geolocation",
     "sessions",
     "tabs"
   ],

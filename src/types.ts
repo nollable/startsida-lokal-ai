@@ -38,5 +38,14 @@ export type Settings = {
   name: string // namnet i hälsningen
   shortcuts: boolean // siffertangenterna 1-9 öppnar rutorna
   recentlyClosed: boolean // nyligen stängda flikar under rutorna
-  note: boolean // snabbanteckning nere till höger
+  note: boolean // snabbanteckning uppe till höger
+  weather: boolean // väderwidgeten nere till höger
+  weatherGeo: boolean // använd webbläsarens position för vädret
+}
+
+// En plats för vädret
+export type WeatherLocation = {
+  name: string
+  lat: number
+  lon: number
 }

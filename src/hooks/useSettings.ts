@@ -8,6 +8,8 @@ const DEFAULT_SETTINGS: Settings = {
   shortcuts: true,
   recentlyClosed: true,
   note: true,
+  weather: true,
+  weatherGeo: true,
 }
 
 export function useSettings() {
