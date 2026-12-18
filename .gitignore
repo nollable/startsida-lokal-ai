@@ -34,3 +34,4 @@ dist-ssr
 
 # Privata länkar i React-versionen
 src/data/links.private.ts
+src/data/weather.private.ts
