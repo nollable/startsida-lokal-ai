@@ -1,4 +1,10 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
+import { DEFAULT_LOCATION } from './data/weather'
+import { currentHourStart, findIndexForHour } from './lib/smhi'
+import { CLEAR_SCENE, dayTimeAt, nightFromDayTime, sceneFromWeather, type WeatherScene } from './lib/weatherScene'
+import { useWeather } from './hooks/useWeather'
+import { WeatherBackground } from './components/WeatherBackground'
+import { WeatherDebug } from './components/WeatherDebug'
 import { Clock } from './components/Clock'
 import { ConfirmDialog } from './components/ConfirmDialog'
 import { Greeting } from './components/Greeting'
@@ -28,6 +34,23 @@ export default function App() {
   const [editing, setEditing] = useState<Tile | 'new' | null>(null)
   // rutan som väntar på bekräftelse innan den tas bort
   const [removing, setRemoving] = useState<Tile | null>(null)
+
+  // Vädret hämtas när widgeten ELLER vädertemat används
+  const weatherTheme = active.id === 'theme-weather'
+  const weather = useWeather(settings.weatherGeo, settings.weather || weatherTheme)
+  // Egna värden från felsökningspanelen, används i stället för SMHI tills "Återställ"
+  const [override, setOverride] = useState<WeatherScene | null>(null)
+
+  const { result, now } = weather
+  const place = result?.place ?? DEFAULT_LOCATION
+  const baseScene = useMemo(() => {
+    const post = result?.data[findIndexForHour(result.data, currentHourStart(now))]
+    if (post) return sceneFromWeather(post, place.lat, place.lon, now)
+    // Inget väder än: klar himmel, men rätt tid på dygnet
+    const dayTime = dayTimeAt(place.lat, place.lon, now)
+    return { ...CLEAR_SCENE, dayTime, night: nightFromDayTime(dayTime) }
+  }, [result, now, place.lat, place.lon])
+  const scene = override ?? baseScene
 
   // Ljusskenet styrs med en klass på <body>, se style.css
   useEffect(() => {
@@ -70,7 +93,19 @@ export default function App() {
         settings={settings}
         updateSettings={updateSettings}
       />
-      {settings.weather && <WeatherWidget useGeo={settings.weatherGeo} />}
+      {weatherTheme && <WeatherBackground scene={scene} />}
+      {weatherTheme && (
+        <WeatherDebug
+          scene={scene}
+          override={override}
+          setOverride={setOverride}
+          base={baseScene}
+          lat={place.lat}
+          lon={place.lon}
+          now={now}
+        />
+      )}
+      {settings.weather && <WeatherWidget weather={weather} />}
       <header id="clock-area">
         {settings.greeting && <Greeting name={settings.name} />}
         <Clock />

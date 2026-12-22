@@ -55,18 +55,6 @@ export function symbolText(code: number): string {
   return SYMBOLS[code] ?? 'Okänd'
 }
 
-// Font Awesome-ikon för en SMHI-symbolkod
-export function weatherIcon(code: number): string {
-  if (code === 1) return 'fa-sun'
-  if (code === 2 || code === 3) return 'fa-cloud-sun'
-  if (code === 7) return 'fa-smog'
-  if ([8, 12, 13, 14, 18, 22, 23, 24].includes(code)) return 'fa-cloud-rain'
-  if ([9, 10, 19, 20].includes(code)) return 'fa-cloud-showers-heavy'
-  if (code === 11 || code === 21) return 'fa-cloud-bolt'
-  if ([15, 16, 17, 25, 26, 27].includes(code)) return 'fa-snowflake'
-  return 'fa-cloud'
-}
-
 // Köldeffekt (wind chill). Gäller bara under 10° och när det blåser.
 export function feelsLike(tempC: number, windMs: number): number {
   const v = windMs * 3.6 // km/h
@@ -125,10 +113,14 @@ export function findIndexForHour(data: SmhiPost[], hourStart: number): number {
 
 // ---------- Det som visas ----------
 
+const WINDY = 8 // m/s, från frisk vind får ikonen en vindslinga
+
 export type HourView = {
   key: string
   label: string
-  icon: string
+  code: number
+  night: boolean
+  windy: boolean
   temp: string
   precip: string
   dry: boolean // ingen risk för nederbörd
@@ -136,7 +128,7 @@ export type HourView = {
 export type DayView = {
   key: string
   label: string
-  icon: string
+  code: number
   symbol: string
   min: number
   max: number
@@ -148,7 +140,9 @@ export type DayView = {
 export type WeatherView = {
   temp: string
   cold: boolean
-  icon: string
+  code: number
+  night: boolean
+  windy: boolean
   symbol: string
   wind: string
   feels: string | null // null om den inte skiljer minst en grad
@@ -180,7 +174,7 @@ export function dailyForecast(data: SmhiPost[], now: number): DayView[] {
     days.push({
       key: day,
       label: day === today ? 'Idag' : weekdayFormat.format(new Date(posts[0].post.time)),
-      icon: weatherIcon(symbol),
+      code: symbol,
       symbol: symbolText(symbol),
       min: Math.round(Math.min(...temps)),
       max: Math.round(Math.max(...temps)),
@@ -201,7 +195,12 @@ export function dailyForecast(data: SmhiPost[], now: number): DayView[] {
 }
 
 // Räknar fram allt widgeten visar, utifrån prognosen och klockan
-export function buildWeatherView(data: SmhiPost[], now: number): WeatherView {
+// isNight avgör om ikonerna visar sol eller måne
+export function buildWeatherView(
+  data: SmhiPost[],
+  now: number,
+  isNight: (ms: number) => boolean,
+): WeatherView {
   const index = findIndexForHour(data, currentHourStart(now))
   const current = data[index].data
   const temp = Math.round(current.air_temperature)
@@ -213,7 +212,9 @@ export function buildWeatherView(data: SmhiPost[], now: number): WeatherView {
     return {
       key: post.time,
       label: i === 0 ? 'Nu' : timeFormat.format(new Date(post.time)),
-      icon: weatherIcon(post.data.symbol_code),
+      code: post.data.symbol_code,
+      night: isNight(Date.parse(post.time)),
+      windy: post.data.wind_speed >= WINDY,
       temp: `${Math.round(post.data.air_temperature)}°`,
       precip: Number.isFinite(risk) ? `${Math.round(risk as number)}%` : '–',
       dry: !risk,
@@ -223,7 +224,9 @@ export function buildWeatherView(data: SmhiPost[], now: number): WeatherView {
   return {
     temp: `${temp}°`,
     cold: temp < 0,
-    icon: weatherIcon(current.symbol_code),
+    code: current.symbol_code,
+    night: isNight(now),
+    windy: wind >= WINDY,
     symbol: symbolText(current.symbol_code),
     wind: Number.isFinite(wind) ? `Vind ${wind} m/s` : 'Vind –',
     feels:

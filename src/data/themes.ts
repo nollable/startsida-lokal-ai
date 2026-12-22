@@ -14,4 +14,5 @@ export const THEMES: Theme[] = [
   { id: 'theme-space', name: 'Rymd', bg: '#070814', accent: '#a5b4fc' },
   { id: 'theme-snow', name: 'Snöfall', bg: '#0b1424', accent: '#bae6fd' },
   { id: 'theme-reef', name: 'Korallrev', bg: '#032a36', accent: '#fb7185' },
+  { id: 'theme-weather', name: 'Väder', bg: '#0f1b30', accent: '#7cc4ff' },
 ]

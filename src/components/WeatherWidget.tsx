@@ -1,7 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { useWeather } from '../hooks/useWeather'
+import type { useWeather } from '../hooks/useWeather'
 import { buildWeatherView, timeFormat } from '../lib/smhi'
 import { STALE_AFTER } from '../lib/weather'
+import { isDark } from '../lib/weatherScene'
+import { WeatherIcon } from './WeatherIcon'
 
 // Kort övertoning när ett värde ändras (inte första gången det visas)
 function useFlash<T extends HTMLElement>(value: string) {
@@ -39,20 +41,19 @@ function Block({ className, text }: { className: string; text: string }) {
   )
 }
 
-function Icon({ className, icon }: { className: string; icon: string }) {
-  const ref = useFlash<HTMLElement>(icon)
-  return <i ref={ref} className={`fa-solid ${icon} ${className}`} aria-hidden="true"></i>
-}
-
 type Props = {
-  useGeo: boolean
+  weather: ReturnType<typeof useWeather>
 }
 
-export function WeatherWidget({ useGeo }: Props) {
-  const { result, loading, failed, now, refresh } = useWeather(useGeo)
+export function WeatherWidget({ weather }: Props) {
+  const { result, loading, failed, now, refresh } = weather
   const [expanded, setExpanded] = useState(false)
 
-  const view = useMemo(() => (result ? buildWeatherView(result.data, now) : null), [result, now])
+  const view = useMemo(() => {
+    if (!result) return null
+    const { lat, lon } = result.place
+    return buildWeatherView(result.data, now, ms => isDark(lat, lon, ms))
+  }, [result, now])
 
   if (!result || !view) {
     return failed ? <div id="weather">Väder ej tillgängligt</div> : null
@@ -88,7 +89,7 @@ export function WeatherWidget({ useGeo }: Props) {
             {view.feels && <Text className="weather-feels" text={view.feels} />}
           </div>
         </div>
-        <Icon className="weather-icon" icon={view.icon} />
+        <WeatherIcon className="weather-icon" code={view.code} night={view.night} windy={view.windy} />
       </div>
 
       <div className="weather-details">
@@ -97,7 +98,7 @@ export function WeatherWidget({ useGeo }: Props) {
             {view.hours.map((hour, i) => (
               <div className={i === 0 ? 'weather-hour is-now' : 'weather-hour'} key={i}>
                 <Text className="w-time" text={hour.label} />
-                <Icon className="w-icon" icon={hour.icon} />
+                <WeatherIcon className="w-icon" code={hour.code} night={hour.night} windy={hour.windy} still />
                 <Text className="w-temp" text={hour.temp} />
                 <Text className={hour.dry ? 'w-precip is-dry' : 'w-precip'} text={hour.precip} />
               </div>
@@ -108,7 +109,7 @@ export function WeatherWidget({ useGeo }: Props) {
             {view.days.map((day, i) => (
               <div className="weather-day" key={i} title={day.symbol}>
                 <Text className="w-day" text={day.label} />
-                <Icon className="w-day-icon" icon={day.icon} />
+                <WeatherIcon className="w-day-icon" code={day.code} still />
                 <Text className="w-min" text={`${day.min}°`} />
                 <span className="w-bar" aria-hidden="true">
                   <span

@@ -4,7 +4,8 @@ import { loadWeather, readLastResult, REFRESH_INTERVAL, saveLastPlace, type Weat
 // Håller vädret uppdaterat: visar senaste cachen direkt, hämtar nytt var
 // 30:e minut, när fliken blir synlig igen och när nätet kommer tillbaka.
 // `now` tickar varje minut så att "Nu-timmen" och "Uppdaterad" stämmer.
-export function useWeather(useGeo: boolean) {
+// `enabled` = false pausar all hämtning (cachen visas ändå).
+export function useWeather(useGeo: boolean, enabled = true) {
   const [result, setResult] = useState<WeatherResult | null>(readLastResult)
   const [loading, setLoading] = useState(false)
   const [failed, setFailed] = useState(false)
@@ -40,6 +41,7 @@ export function useWeather(useGeo: boolean) {
 
   // Första hämtningen, och en ny när positionsinställningen ändras
   useEffect(() => {
+    if (!enabled) return
     const start = setTimeout(() => void refresh(false), 0)
     const interval = setInterval(() => void refresh(true), REFRESH_INTERVAL)
 
@@ -63,7 +65,7 @@ export function useWeather(useGeo: boolean) {
       document.removeEventListener('visibilitychange', onVisible)
       window.removeEventListener('online', onOnline)
     }
-  }, [refresh])
+  }, [refresh, enabled])
 
   // Klockan för widgeten
   useEffect(() => {

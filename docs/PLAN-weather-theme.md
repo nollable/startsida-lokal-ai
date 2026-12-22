@@ -1,6 +1,6 @@
 # Plan: Vädertema som följer SMHI
 
-Ett nytt tema, "Väder", där bakgrunden animeras efter det lokala vädret: moln, regn, snö, snöblandat, vind, åska, dimma och natt. Blandningar uppstår automatiskt eftersom varje väderdel är ett eget lager med en egen styrka 0–1. Övergångar sker genom att styrkorna glider mot nya värden, så inget klipper.
+Ett nytt tema, "Väder", där bakgrunden animeras efter det lokala vädret och tiden på dygnet: moln, regn, snö, snöblandat, vind, åska, dimma, samt morgon, förmiddag, dag, eftermiddag, kväll och natt. Blandningar uppstår automatiskt eftersom varje väderdel är ett eget lager med en egen styrka 0–1. Övergångar sker genom att styrkorna glider mot nya värden, så inget klipper.
 
 ## Hur det hänger ihop
 
@@ -8,7 +8,8 @@ Ett nytt tema, "Väder", där bakgrunden animeras efter det lokala vädret: moln
 SMHI-post (symbol_code, wind_speed, wind_speed_of_gust, precipitation_amount_mean)
         │
         ▼
-sceneFromWeather()  →  WeatherScene { cloud, rain, snow, wind, gust, thunder, fog, night }  (alla 0–1)
+sceneFromWeather()  →  WeatherScene { cloud, rain, snow, wind, gust, thunder, fog, dayTime, night }
+        (väder 0–1, dayTime 0–6 runt dygnet, se "Tider på dygnet")
         │
         ▼
 WeatherBackground (canvas)  glider mjukt mot målvärdena varje frame och ritar lagren
@@ -34,7 +35,9 @@ export type WeatherScene = {
   gust: number     // byighet, (gust - wind) / 10 m/s, max 1
   thunder: number  // 0 eller 1, hur ofta det blixtrar
   fog: number      // dimma
-  night: number    // 0 dag … 1 natt, mjuk övergång i skymningen
+  dayTime: number  // 0–6 runt dygnet: 0 natt, 1 morgon, 2 förmiddag, 3 dag,
+                   // 4 eftermiddag, 5 kväll, 6 = natt igen (samma som 0)
+  night: number    // 0 ljust … 1 mörkt, härlett från dayTime, styr stjärnor och mörkare moln
 }
 ```
 
@@ -61,7 +64,27 @@ Värden som inte står i tabellen är 0. `wind`, `gust` och `night` räknas sepa
 | 25 / 26 / 27 | Snöfall | 1 | | 0.3 / 0.6 / 1 | | |
 | okänd | | 0.5 | | | | |
 
-Natt: räkna solens höjd från lat/lon och tid (enkel solformel, ingen ny dependency). `night = 1` när solen är under -6°, `0` över +2°, linjärt däremellan.
+## Tider på dygnet
+
+Tiderna utgår från soluppgång, solnedgång och solens högsta punkt (solar noon) för platsen och dagen, inte från klockan. Då blir det rätt både i december, när dagen är kort, och i juni. Räkna dem med en enkel solformel från lat/lon och datum, ingen ny dependency.
+
+Sex nyckelpunkter under dygnet. `dayTime` är ett flyttal som går linjärt mellan dem, så färgerna glider mjukt och aldrig hoppar:
+
+| dayTime | Tid | Infaller (t = tid) | Klar himmel, topp → horisont |
+|---|---|---|---|
+| 0 / 6 | Natt | mitt mellan solnedgång och nästa soluppgång | `#0a1024` → `#1a2340` |
+| 1 | Morgon | soluppgång | `#3b4a7a` → `#f2a27a` |
+| 2 | Förmiddag | mitt mellan soluppgång och solar noon | `#4a86c5` → `#bcd9ef` |
+| 3 | Dag | solar noon | `#3f7fd0` → `#a9d2f2` |
+| 4 | Eftermiddag | mitt mellan solar noon och solnedgång | `#4a7fc0` → `#d8c9a8` |
+| 5 | Kväll | solnedgång | `#2c2f5e` → `#f08a5d` |
+
+Exempel: halvvägs mellan soluppgång och "förmiddag"-punkten blir `dayTime = 1.5`, och himlen blandas 50/50 mellan morgonens och förmiddagens färger.
+
+- `night` härleds ur `dayTime`: 1 vid 0/6, 0 mellan 1.5 och 4.5, linjärt däremellan.
+- Moln och mulet väder: blanda den klara himlen mot grått med samma ljushet, med andelen `cloud * 0.8`. Då blir en mulen kväll grå-orange och en mulen natt nästan svart, inte ljusgrå.
+- Om solen inte går upp eller ned (polarnatt eller midnattssol): lås på natt respektive dag. Händer inte i Stockholm men ska inte krascha.
+- Färgerna är en start. De justeras i F5.
 
 ## Faser
 
@@ -69,11 +92,11 @@ Varje fas körs i en ny Claude Code-session (`/clear` mellan faserna). Prompten 
 
 | Fas | Vad | Modell | Uppskattad usage (vecka, Pro) |
 |---|---|---|---|
-| F1 | Mappning + solhöjd (ren logik) | Haiku | ca 1–2 % |
+| F1 | Mappning + soltider och dayTime (ren logik) | Haiku | ca 1–2 % |
 | F2 | Koppla ihop: lyft useWeather, temat, debug-panel | Sonnet | ca 3–4 % |
-| F3 | Canvas-MVP: himmel, moln, regn, snö, mjuka övergångar | Sonnet | ca 4–6 % |
+| F3 | Canvas-MVP: himmel med tider på dygnet, moln, regn, snö, mjuka övergångar | Sonnet | ca 5–7 % |
 | **Stopp** | Kolla mätaren. Fortsätt nu eller nästa vecka | | |
-| F4 | Vind, byar, åska, dimma, natt med stjärnor | Sonnet | ca 4–6 % |
+| F4 | Vind, byar, åska, dimma, stjärnor, solsken vid horisonten | Sonnet | ca 4–6 % |
 | F5 | Finlir, små riktade ändringar | Sonnet (Haiku för rena siffror) | ca 1 % per ändring |
 
 Opus behövs inte. Ta till det bara om F3 eller F4 kör fast efter två försök.
@@ -94,14 +117,26 @@ Läs docs/PLAN-weather-theme.md. Gör bara fas F1.
 
 Skapa src/lib/weatherScene.ts med:
 - typen WeatherScene exakt som i planen
-- export const CLEAR_SCENE: WeatherScene (allt 0)
-- export function sunElevation(lat: number, lon: number, ms: number): number
-  (solens höjd i grader, enkel formel med deklination och timvinkel, ingen dependency)
+- export const CLEAR_SCENE: WeatherScene (vädret 0, dayTime 3, night 0)
+- export function sunTimes(lat: number, lon: number, ms: number): { sunrise: number; noon: number; sunset: number } | 'polarNight' | 'midnightSun'
+  (tider i ms för den dagen, enkel solformel med deklination och timvinkel, ingen dependency)
+- export function dayTimeAt(lat: number, lon: number, ms: number): number
+  0–6 enligt avsnittet "Tider på dygnet": linjärt mellan de sex nyckelpunkterna.
+  Natt-punkten ligger mitt mellan solnedgång och nästa soluppgång, så före soluppgång
+  behövs gårdagens solnedgång och efter solnedgång morgondagens soluppgång.
+  Polarnatt ger 0, midnattssol ger 3.
+- export function nightFromDayTime(dayTime: number): number enligt planen.
 - export function sceneFromWeather(post: SmhiPost, lat: number, lon: number, ms: number): WeatherScene
-  enligt mappningstabellen, plus wind, gust och night enligt planen.
-  Alla värden klampas till 0–1.
+  enligt mappningstabellen, plus wind, gust, dayTime och night enligt planen.
+  Vädervärden klampas till 0–1.
 - export function approachScene(current: WeatherScene, target: WeatherScene, dtSeconds: number, tau = 4): WeatherScene
-  exponentiell glidning: v += (mål - v) * (1 - exp(-dt / tau)). thunder och övriga fält glider likadant.
+  exponentiell glidning: v += (mål - v) * (1 - exp(-dt / tau)) för alla fält.
+  dayTime går runt (6 = 0): glid den kortaste vägen runt cirkeln och håll resultatet i 0–6.
+  night räknas om från det nya dayTime i stället för att glida separat.
+- export const SKY_COLORS: sex par { top, horizon } enligt färgtabellen i planen, index 0–5.
+
+Kontrollera med några tider för Stockholm (59.33, 18.07): 22 dec kl 12 ska ge nära 3,
+22 dec kl 15 ska ge nära 5 (solnedgång runt 14.50), 22 dec kl 02 ska ge nära 0.
 
 Importera SmhiPost från ./smhi. Ren logik, ingen React, ingen lagring, inget nätverk.
 Kommentera på svenska i samma ton som smhi.ts.
@@ -130,7 +165,10 @@ Läs docs/PLAN-weather-theme.md. Gör bara fas F2. F1 är klar (src/lib/weatherS
    Utan väderdata: CLEAR_SCENE. WeatherBackground är bara en stub i den här fasen
    (en fixed div bakom allt med z-index -1 som skriver ut scenen som text).
 4. WeatherDebug: en liten panel som visas/döljs med Alt+Shift+D, bara när vädertemat är aktivt.
-   Visar aktuell scen och har ett reglage per fält plus en dropdown med symbolkoderna 1–27.
+   Visar aktuell scen, aktuell tid på dygnet i text (t.ex. "Eftermiddag → Kväll") och
+   dagens soluppgång och solnedgång. Ett reglage per fält (dayTime 0–6 med steg 0.05),
+   plus en dropdown med symbolkoderna 1–27.
+   Knappen "Spola dygnet" låter dayTime gå ett varv på 30 sekunder så att man ser alla övergångar.
    När något ändras i panelen används de värdena i stället för SMHI tills man trycker "Återställ".
    Stil som övriga paneler (glas, samma variabler).
 
@@ -143,7 +181,7 @@ Kör npm run build och npm run lint.
 
 **Filer:** `components/WeatherBackground.tsx`, ev. ny `lib/weatherRender.ts`, `style.css`.
 
-**Klart när:** alla symbolkoder går att växla mellan i debug-panelen utan att något hoppar, och sidan känns lika snabb som förut.
+**Klart när:** alla symbolkoder och ett helt varv med "Spola dygnet" går att köra i debug-panelen utan att något hoppar, och sidan känns lika snabb som förut.
 
 Prompt:
 ```
@@ -154,9 +192,12 @@ pointer-events none). Lägg ritlogiken i src/lib/weatherRender.ts, React-kompone
 håller canvas, requestAnimationFrame och aktuell scen.
 
 Lager i ordning:
-1. Himmel: vertikal gradient som blandas efter cloud (klar blå → grå). Ingen natt än.
+1. Himmel: vertikal gradient från SKY_COLORS. Interpolera mellan de två närmaste
+   tiderna efter dayTime (t.ex. 4.3 = 70 % eftermiddag, 30 % kväll), och blanda sedan
+   mot grått med samma ljushet efter cloud * 0.8, enligt "Tider på dygnet" i planen.
 2. Moln: 3–4 mjuka lager (radiella gradienter eller förritade offscreen-moln) som driver
-   åt höger. Antal och täckning styrs av cloud.
+   åt höger. Antal och täckning styrs av cloud. Molnens färg följer himlen: ljusa på dagen,
+   varma kanter morgon och kväll, mörka när night är högt.
 3. Regn: streck-partiklar. Antal styrs av rain. Lätt lutning.
 4. Snö: runda flingor som svajar. Antal styrs av snow. Snöblandat = båda samtidigt.
 
@@ -184,7 +225,7 @@ Kör npm run build och npm run lint.
 
 ---
 
-### F4: Vind, åska, dimma, natt (Sonnet)
+### F4: Vind, åska, dimma, stjärnor, solsken (Sonnet)
 
 **Filer:** `lib/weatherRender.ts`, `components/WeatherBackground.tsx`.
 
@@ -201,8 +242,10 @@ Utöka renderingen i src/lib/weatherRender.ts:
   En blixt = snabb ljus flash över himlen (100–200 ms, ibland dubbel) och ev. en tunn
   sicksack-stråle. Respektera prefers-reduced-motion (inga blixtar alls då).
 - fog: 2 lager mjuka, långsamt drivande dimbankar över molnen, plus sänkt kontrast.
-- night: himlen blandas mot mörk natt-gradient, molnen blir mörkare, stjärnor
-  (statiska, svagt blinkande) syns när night > 0.5 och cloud < 0.7.
+- night: stjärnor (statiska, svagt blinkande) tonas in med night och tonas ut med cloud,
+  osynliga när cloud > 0.7.
+- solsken: runt morgon (dayTime ca 0.6–1.6) och kväll (ca 4.4–5.4) ett mjukt varmt sken
+  lågt vid horisonten, åt vänster på morgonen och åt höger på kvällen. Svagare ju mer moln.
 
 Allt ska fortsätta glida mjukt via approachScene. Inga nya dependencies.
 Kör npm run build och npm run lint.
