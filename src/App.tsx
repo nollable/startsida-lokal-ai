@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { CategoryBar } from './components/CategoryBar'
+import { COMMAND_VAULT_URL } from './data/commandVault'
 import { DEFAULT_LOCATION } from './data/weather'
 import { currentHourStart, findIndexForHour } from './lib/smhi'
 import {
@@ -113,10 +114,9 @@ export default function App() {
     const text = search.trim()
     if (text === '') return
 
-    if (text.startsWith('cv ')) {
+    if (COMMAND_VAULT_URL && text.startsWith('cv ')) {
       window.location.href =
-        'http://min-server:8080/?q=' +
-        encodeURIComponent(text.slice(3))
+        COMMAND_VAULT_URL + '?q=' + encodeURIComponent(text.slice(3))
       return
     }
 
