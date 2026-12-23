@@ -51,7 +51,8 @@ export async function importBackup(file: File) {
     if (key in parsed.data) {
       localStorage.setItem(key, JSON.stringify(parsed.data[key]))
       // gör inget om synk är av. Ikonerna synkas aldrig, se lib/icons.ts
-      if (SYNC_KEYS.includes(key)) pushToSync(key, parsed.data[key])
+      // vänta in synken, annars avbryts den när sidan laddas om
+      if (SYNC_KEYS.includes(key)) await pushToSync(key, parsed.data[key])
     }
   }
 }

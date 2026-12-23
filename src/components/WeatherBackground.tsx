@@ -1,18 +1,21 @@
 import { useEffect, useRef } from 'react'
+import { calendarAt } from '../lib/season'
 import { createRenderer } from '../lib/weatherRender'
 import { approachScene, type WeatherScene } from '../lib/weatherScene'
 
 type Props = {
   scene: WeatherScene
+  date: number // styr årstid och högtider
 }
 
 const MAX_DPR = 1.5
 
 // Fullskärms-canvas bakom allt. Komponenten håller canvasen, loopen och den aktuella
 // scenen som glider mot målet. Själva ritandet ligger i lib/weatherRender.ts.
-export function WeatherBackground({ scene }: Props) {
+export function WeatherBackground({ scene, date }: Props) {
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const targetRef = useRef(scene)
+  const calendarRef = useRef(calendarAt(date))
   const redrawRef = useRef<(() => void) | null>(null)
 
   useEffect(() => {
@@ -29,7 +32,7 @@ export function WeatherBackground({ scene }: Props) {
     // Stillbild: himmel + moln, inga partiklar
     const drawStill = () => {
       current = targetRef.current
-      renderer.frame(ctx, current, 0, false)
+      renderer.frame(ctx, current, 0, false, calendarRef.current)
     }
 
     const frame = (time: number) => {
@@ -37,7 +40,7 @@ export function WeatherBackground({ scene }: Props) {
       const dt = last ? Math.min((time - last) / 1000, 0.1) : 0
       last = time
       current = approachScene(current, targetRef.current, dt)
-      renderer.frame(ctx, current, dt, true)
+      renderer.frame(ctx, current, dt, true, calendarRef.current)
     }
 
     const start = () => {
@@ -89,8 +92,9 @@ export function WeatherBackground({ scene }: Props) {
 
   useEffect(() => {
     targetRef.current = scene
+    calendarRef.current = calendarAt(date)
     redrawRef.current?.()
-  }, [scene])
+  }, [scene, date])
 
   return <canvas ref={canvasRef} className="weather-background" aria-hidden="true" />
 }

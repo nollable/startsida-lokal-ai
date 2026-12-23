@@ -14,8 +14,9 @@ type ChromeStorageListener = (
 
 interface ChromeStorage {
   sync: {
-    get(keys: string[]): Promise<Record<string, unknown>>
+    get(keys: string[] | null): Promise<Record<string, unknown>> // null = allt
     set(items: Record<string, unknown>): Promise<void>
+    remove(keys: string[]): Promise<void>
   }
   onChanged: {
     addListener(callback: ChromeStorageListener): void
@@ -47,4 +48,27 @@ interface ChromeSessions {
   }
 }
 
-declare const chrome: { storage?: ChromeStorage; sessions?: ChromeSessions } | undefined
+// chrome.permissions: för behörigheter som användaren godkänner i efterhand
+interface ChromePermissions {
+  contains(permissions: { permissions: string[] }): Promise<boolean>
+  request(permissions: { permissions: string[] }): Promise<boolean>
+}
+
+// chrome.history: finns först när behörigheten "history" är godkänd
+interface ChromeHistory {
+  search(query: {
+    text: string
+    startTime?: number
+    maxResults?: number
+  }): Promise<{ url?: string }[]>
+  getVisits(details: { url: string }): Promise<{ visitTime?: number }[]>
+}
+
+declare const chrome:
+  | {
+      storage?: ChromeStorage
+      sessions?: ChromeSessions
+      permissions?: ChromePermissions
+      history?: ChromeHistory
+    }
+  | undefined

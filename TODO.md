@@ -48,3 +48,6 @@ Löpande lista över vad som ska byggas på startsidan. Bocka av med `[x]` när 
 - [x] Nyligen stängda flikar
 - [x] Snabbanteckning
 - [x] Teman
+- [x] Favoriter och kategorier för tiles: stjärna, kategorirad med paneler, drag till kategori
+- [x] Synken delar upp tiles i flera poster och visar fel i inställningarna
+- [x] Statistik i menyn: antal dagar per ruta de senaste 30 dagarna, från egen logg och (valfritt) webbläsarhistoriken

@@ -21,7 +21,22 @@ export type Tile = {
   url: string
   logo?: string
   bg?: string
+  category: Category
+  favorite: boolean // favoriter visas i mitten, övriga i sin kategoris panel
 }
+
+export type Category =
+  | 'utveckling'
+  | 'homelab'
+  | 'handla'
+  | 'fritid'
+  | 'jobb'
+  | 'vardag'
+  | 'ovrigt'
+
+// Så här kan en ruta se ut i lagringen: äldre data saknar kategori och favorit
+export type StoredTile = Omit<Tile, 'category' | 'favorite'> &
+  Partial<Pick<Tile, 'category' | 'favorite'>>
 
 // Ett tema. id är CSS-klassen på <body>, bg/accent färgar pluppen i menyn
 export type Theme = {

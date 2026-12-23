@@ -1,4 +1,6 @@
 import type { DragEvent, Ref } from 'react'
+import { faviconUrl, handleIconError } from '../lib/favicon'
+import { logOpen } from '../lib/stats'
 import type { WeatherScene } from '../lib/weatherScene'
 import type { Tile } from '../types'
 import { TileWeather } from './TileWeather'
@@ -7,6 +9,7 @@ type Props = {
   tile: Tile
   onEdit: () => void
   onRemove: () => void
+  onToggleFavorite: () => void
   ref?: Ref<HTMLAnchorElement> // SpeedDial behöver elementet för animeringen
   // Drag and drop, skickas in från SpeedDial
   draggable: boolean
@@ -19,20 +22,11 @@ type Props = {
   scene?: WeatherScene // väder på rutan, bara i knappstilen "Väderstyrd"
 }
 
-const FALLBACK_LOGO = 'logo/default.svg'
-
-function faviconUrl(url: string): string {
-  try {
-    return `https://www.google.com/s2/favicons?domain=${new URL(url).hostname}&sz=128`
-  } catch {
-    return FALLBACK_LOGO // ogiltig adress
-  }
-}
-
 export function LinkTile({
   tile,
   onEdit,
   onRemove,
+  onToggleFavorite,
   ref,
   draggable,
   isDragging,
@@ -62,23 +56,19 @@ export function LinkTile({
         onDragStart()
       }}
       onDragEnd={onDragEnd}
+      // Klick (även Ctrl+klick och Enter) och mittenklick räknas som öppning.
+      // Knapparna i rutan stoppar vanliga klick, men mittenklick på dem öppnar länken.
+      onClick={() => logOpen(tile.id)}
+      onAuxClick={e => {
+        if (e.button === 1) logOpen(tile.id)
+      }}
     >
       <div className="tile-logo" style={{ backgroundColor: tile.bg }}>
         <img
           src={src}
           alt={tile.name}
           draggable={false} // dra hela rutan, inte bara bilden
-          onError={e => {
-            // Trasig egen ikon: prova sajtens favicon, sedan reservbilden.
-            // Byt bara framåt, annars loopar det om reservbilden också saknas.
-            const img = e.currentTarget
-            const favicon = faviconUrl(tile.url)
-            if (custom && img.src !== favicon && !img.src.endsWith(FALLBACK_LOGO)) {
-              img.src = favicon
-            } else if (!img.src.endsWith(FALLBACK_LOGO)) {
-              img.src = FALLBACK_LOGO
-            }
-          }}
+          onError={e => handleIconError(e.currentTarget, custom, tile.url)}
         />
         {scene && <TileWeather scene={scene} />}
         {shortcut !== undefined && (
@@ -89,6 +79,20 @@ export function LinkTile({
 
         {/* Knapparna ligger i loggrutan så att de följer med när den lyfts */}
         <div className="tile-actions">
+          <button
+            type="button"
+            className="tile-action tile-action-star"
+            title={tile.favorite ? 'Ta bort från favoriter' : 'Gör till favorit'}
+            aria-label={`Favorit: ${tile.name}`}
+            aria-pressed={tile.favorite}
+            onClick={e => {
+              e.preventDefault()
+              e.stopPropagation()
+              onToggleFavorite()
+            }}
+          >
+            <i className={tile.favorite ? 'fa-solid fa-star' : 'fa-regular fa-star'}></i>
+          </button>
           <button
             type="button"
             className="tile-action tile-action-edit"

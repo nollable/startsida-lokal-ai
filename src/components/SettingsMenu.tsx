@@ -1,17 +1,33 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { THEMES } from '../data/themes'
 import { TILE_STYLES } from '../data/tileStyles'
 import { exportBackup, importBackup } from '../lib/backup'
-import { disableSync, enableSync, isSyncEnabled, syncAvailable } from '../lib/sync'
+import {
+  disableSync,
+  enableSync,
+  getSyncError,
+  isSyncEnabled,
+  subscribeSyncError,
+  syncAvailable,
+} from '../lib/sync'
 import type { Settings, Theme } from '../types'
 import { ConfirmDialog } from './ConfirmDialog'
 import { Toggle } from './Toggle'
+
+type TabId = 'look' | 'content' | 'data'
+
+const TABS: { id: TabId; label: string; icon: string }[] = [
+  { id: 'look', label: 'Utseende', icon: 'fa-solid fa-palette' },
+  { id: 'content', label: 'Innehåll', icon: 'fa-solid fa-puzzle-piece' },
+  { id: 'data', label: 'Data', icon: 'fa-solid fa-database' },
+]
 
 type Props = {
   activeTheme: Theme
   setTheme: (id: string) => void
   settings: Settings
   updateSettings: (changes: Partial<Settings>) => void
+  onOpenStats: () => void
 }
 
 export function SettingsMenu({
@@ -19,13 +35,16 @@ export function SettingsMenu({
   setTheme,
   settings,
   updateSettings,
+  onOpenStats,
 }: Props) {
   const [open, setOpen] = useState(false)
+  const [tab, setTab] = useState<TabId>('look')
   const [pendingImport, setPendingImport] = useState<File | null>(null)
   const [syncOn, setSyncOn] = useState(isSyncEnabled)
   const [message, setMessage] = useState<string | null>(null)
   const fileRef = useRef<HTMLInputElement>(null)
   const canSync = syncAvailable()
+  const syncError = useSyncExternalStore(subscribeSyncError, getSyncError)
 
   function close() {
     setOpen(false)
@@ -75,8 +94,8 @@ export function SettingsMenu({
     <>
       <button
         type="button"
-        className="settings-button"
-        title="Inställningar"
+        className={syncError ? 'settings-button has-error' : 'settings-button'}
+        title={syncError ? 'Inställningar (synken misslyckades)' : 'Inställningar'}
         aria-label="Inställningar"
         aria-expanded={open}
         onClick={() => setOpen(!open)}
@@ -95,6 +114,43 @@ export function SettingsMenu({
           </button>
         </div>
 
+        <button
+          type="button"
+          className="settings-stats"
+          onClick={() => {
+            close()
+            onOpenStats()
+          }}
+        >
+          <i className="fa-solid fa-chart-simple" aria-hidden="true"></i> Statistik
+        </button>
+
+        <div className="settings-tabs" role="tablist">
+          {TABS.map(t => (
+            <button
+              key={t.id}
+              type="button"
+              role="tab"
+              id={`settings-tab-${t.id}`}
+              aria-selected={tab === t.id}
+              aria-controls="settings-body"
+              className={tab === t.id ? 'settings-tab is-active' : 'settings-tab'}
+              onClick={() => setTab(t.id)}
+            >
+              <i className={t.icon} aria-hidden="true"></i>
+              <span>{t.label}</span>
+            </button>
+          ))}
+        </div>
+
+        <div
+          className="settings-body"
+          id="settings-body"
+          role="tabpanel"
+          aria-labelledby={`settings-tab-${tab}`}
+        >
+        {tab === 'look' && (
+          <>
         <section>
           <h3>Tema</h3>
           <div className="settings-themes">
@@ -165,6 +221,11 @@ export function SettingsMenu({
           )}
         </section>
 
+          </>
+        )}
+
+        {tab === 'content' && (
+          <>
         <section>
           <h3>Väder</h3>
           <Toggle
@@ -206,6 +267,11 @@ export function SettingsMenu({
           </p>
         </section>
 
+          </>
+        )}
+
+        {tab === 'data' && (
+          <>
         <section>
           <h3>Backup</h3>
           <p className="settings-hint">Spara rutor, tema och inställningar i en fil.</p>
@@ -245,7 +311,16 @@ export function SettingsMenu({
           </p>
         </section>
 
-        {message && <p className="settings-message">{message}</p>}
+          </>
+        )}
+
+        {syncError && (
+          <p className="settings-message is-error" role="alert">
+            {syncError}
+          </p>
+        )}
+        {message && message !== syncError && <p className="settings-message">{message}</p>}
+        </div>
       </aside>
 
       {pendingImport && (

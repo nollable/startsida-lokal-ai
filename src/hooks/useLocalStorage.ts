@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { onSyncChange, pullFromSync, pushToSync } from '../lib/sync'
+import { onSyncChange, pullFromSync, pushToSync, sameValue } from '../lib/sync'
 
 type Options = {
   sync?: boolean // ska värdet följa med i synken mellan datorer?
@@ -26,6 +26,8 @@ export function useLocalStorage<T>(
   // Första sparningen hoppas över i synken: annars skulle en dator som varit
   // avstängd skriva över nyare ändringar från en annan dator när den startar.
   const isFirstSave = useRef(true)
+  // Det som senast kom från synken ska inte skickas tillbaka dit
+  const fromSync = useRef<unknown>(undefined)
 
   // Spara varje gång värdet ändras
   useEffect(() => {
@@ -34,19 +36,22 @@ export function useLocalStorage<T>(
     } catch {
       // full eller blockerad lagring, ignoreras
     }
-    if (sync && !isFirstSave.current) pushToSync(key, value)
+    if (sync && !isFirstSave.current && value !== fromSync.current) pushToSync(key, value)
     isFirstSave.current = false
   }, [key, value, sync])
 
   // Synk: hämta det senaste när sidan öppnas, och lyssna på ändringar
   useEffect(() => {
     if (!sync) return
-    pullFromSync(key)
-      .then(remote => {
-        if (remote !== undefined) setValue(remote as T)
-      })
-      .catch(e => console.warn('Kunde inte hämta från synk', key, e))
-    return onSyncChange(key, remote => setValue(remote as T))
+    function receive(remote: unknown) {
+      fromSync.current = remote
+      // Samma innehåll som redan visas: behåll det gamla, så ritas inget om
+      setValue(prev => (sameValue(prev, remote) ? prev : (remote as T)))
+    }
+    pullFromSync(key).then(remote => {
+      if (remote !== undefined) receive(remote)
+    })
+    return onSyncChange(key, receive)
   }, [key, sync])
 
   return [value, setValue] as const

@@ -4,6 +4,7 @@
 // Allt ritas i CSS-pixlar. Här finns inget React och ingen egen loop,
 // komponenten anropar frame() varje bildruta.
 
+import type { Calendar } from './season'
 import type { WeatherScene } from './weatherScene'
 import { clamp01, rand, skyColors, smooth } from './weatherArt/color'
 import { drawClouds, makeClouds } from './weatherArt/clouds'
@@ -29,7 +30,7 @@ import {
 
 export type Renderer = {
   resize: (w: number, h: number) => void
-  frame: (ctx: CanvasRenderingContext2D, scene: WeatherScene, dt: number, moving: boolean) => void
+  frame: (ctx: CanvasRenderingContext2D, scene: WeatherScene, dt: number, moving: boolean, calendar: Calendar) => void
 }
 
 const GUST_BOOST = 0.8 // hur mycket en by lägger på vinden
@@ -94,7 +95,7 @@ export function createRenderer(): Renderer {
       h = nh
     },
 
-    frame(ctx, scene, step, moving) {
+    frame(ctx, scene, step, moving, calendar) {
       if (w === 0 || h === 0) return
       const dt = moving ? step : 0
       time += dt
@@ -147,7 +148,7 @@ export function createRenderer(): Renderer {
         if (flash && !drawFlash(ctx, w, h, flash, dt)) flash = null
       }
 
-      drawLand(ctx, w, h, land, scene, sky.horizon, cover, dt, wind, time)
+      drawLand(ctx, w, h, land, scene, sky.horizon, cover, dt, wind, time, calendar)
 
       // Inget regn, ingen snö och inga vindslingor när rörelse är avstängd
       if (moving) {

@@ -1,14 +1,19 @@
 // Marken längst ner: kullar, granar som vajar, en stuga med rök ur skorstenen och dimbankar.
 
+import type { Calendar } from '../season'
 import type { WeatherScene } from '../weatherScene'
+import { drawAnimals } from './animals'
 import { clamp01, css, mix, rand, twilight, type RGB } from './color'
+import { drawLeafTree, makeLeafTrees, type LeafTree } from './foliage'
+import { drawHolidays, type Stage } from './holidays'
+import { drawSurprise } from './surprise'
 
 type Ctx = CanvasRenderingContext2D
 type Tree = { x: number; size: number; phase: number; back: boolean }
 type Smoke = { x: number; y: number; t: number; drift: number }
 type Bank = { x: number; y: number; size: number; speed: number; front: boolean }
 
-export type Land = { trees: Tree[]; smoke: Smoke[]; smokeIn: number; banks: Bank[]; fog: HTMLCanvasElement; fogKey: string }
+export type Land = { trees: Tree[]; leafTrees: LeafTree[]; animalStart: number; smoke: Smoke[]; smokeIn: number; banks: Bank[]; fog: HTMLCanvasElement; fogKey: string }
 
 const COTTAGE_X = 0.195
 const SMOKE_SECONDS = 6
@@ -50,7 +55,7 @@ export function makeLand(): Land {
     speed: rand(0.006, 0.014) * (i % 3 ? 1 : -1),
     front: i % 2 === 1,
   }))
-  return { trees, smoke: [], smokeIn: 0, banks, fog: fogSprite(), fogKey: '' }
+  return { trees, leafTrees: makeLeafTrees(), animalStart: rand(0, 600), smoke: [], smokeIn: 0, banks, fog: fogSprite(), fogKey: '' }
 }
 
 // Markens höjd vid x (andel av bredden), i andel av skärmhöjden
@@ -197,6 +202,7 @@ export function drawLand(
   dt: number,
   wind: number,
   time: number,
+  calendar: Calendar,
 ): void {
   const { night, fog } = scene
   const dull = scene.cloud * 0.35 * (1 - night)
@@ -207,7 +213,7 @@ export function drawLand(
   const front = tone([58, 98, 76], [15, 22, 38])
   const foggy = fogColor(horizon, night)
 
-  const bend = (t: Tree): number =>
+  const bend = (t: { x: number; phase: number }): number =>
     wind * 0.32 + Math.sin(time * (1.1 + wind * 4) + t.phase + t.x * 5) * (0.012 + wind * 0.07)
 
   const treesAt = (isBack: boolean, body: RGB): void => {
@@ -256,7 +262,18 @@ export function drawLand(
   }
 
   treesAt(false, mix(front, [8, 20, 26], 0.25))
+  const shaded = (c: RGB): RGB => mix(tone(c, mix(c, [12, 18, 40], 0.75)), foggy, fog * 0.25)
+  for (const t of land.leafTrees) {
+    const y = groundAt(t.x, cover) * h + 3
+    const light = { tone: shaded, snow, cover }
+    drawLeafTree(ctx, t.x * w, y, t.size * h, bend(t), t, calendar.foliage, light, time)
+  }
   hill(ctx, w, h, (x) => groundAt(x, cover), css(mix(front, snow, cover)))
   drawCottage(ctx, cx, cy, cs, clamp01(Math.max(night, tw * 0.8, scene.thunder * 0.5, fog * 0.4)), snow, cover, time)
+  const ground = (x: number): number => groundAt(x, cover) * h
+  const stage: Stage = { w, h, ground, cx, cy, cs, cover, wind, time, tone: shaded }
+  drawHolidays(ctx, stage, calendar)
+  drawAnimals(ctx, stage, land.animalStart)
+  if (calendar.holidays.has('secret')) drawSurprise(ctx, stage)
   if (fog > 0.01) drawBanks(ctx, w, h, land, fog, true, dt, wind)
 }

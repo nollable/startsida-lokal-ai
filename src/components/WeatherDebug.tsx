@@ -41,6 +41,8 @@ type Props = {
   lat: number
   lon: number
   now: number
+  previewDate: number | null
+  setPreviewDate: (ms: number | null) => void
 }
 
 function timeOfDayText(dayTime: number): string {
@@ -48,12 +50,17 @@ function timeOfDayText(dayTime: number): string {
   return `${PHASES[i]} → ${PHASES[(i + 1) % 6]}`
 }
 
+// yyyy-mm-dd i lokal tid, formatet som datumfältet vill ha
+function dateValue(ms: number): string {
+  return new Date(ms).toLocaleDateString('sv-SE')
+}
+
 function clockText(ms: number): string {
   return timeFormat.format(new Date(ms))
 }
 
 // Liten panel för att tvinga fram väder och tid på dygnet. Alt+Shift+D visar/döljer den.
-export function WeatherDebug({ scene, override, setOverride, base, lat, lon, now }: Props) {
+export function WeatherDebug({ scene, override, setOverride, base, lat, lon, now, previewDate, setPreviewDate }: Props) {
   const [open, setOpen] = useState(false)
   const [spinning, setSpinning] = useState(false)
   const [tour, setTour] = useState<number | null>(null) // plats i TOUR, null = av
@@ -186,6 +193,15 @@ export function WeatherDebug({ scene, override, setOverride, base, lat, lon, now
         </label>
       ))}
 
+      <label className="weather-debug-row">
+        <span>datum</span>
+        <input
+          type="date"
+          value={dateValue(previewDate ?? now)}
+          onChange={e => setPreviewDate(e.target.value ? new Date(`${e.target.value}T12:00`).getTime() : null)}
+        />
+      </label>
+
       <select
         aria-label="Symbolkod"
         value=""
@@ -234,6 +250,7 @@ export function WeatherDebug({ scene, override, setOverride, base, lat, lon, now
             setSpinning(false)
             setTour(null)
             setOverride(() => null)
+            setPreviewDate(null)
           }}
         >
           Återställ

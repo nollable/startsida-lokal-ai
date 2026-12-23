@@ -1,11 +1,13 @@
 import { useEffect, useRef, useState } from 'react'
+import { CATEGORIES } from '../data/categories'
+import { suggestCategory } from '../data/domains'
 import { readIconFile } from '../lib/icons'
-import type { Tile } from '../types'
+import type { Category, Tile } from '../types'
 
 type Props = {
   tile?: Tile // finns när man ändrar, saknas när man lägger till
   icon?: string // rutans egna ikon, om den har en
-  onSave: (name: string, url: string, icon: string | undefined) => void
+  onSave: (name: string, url: string, category: Category, icon: string | undefined) => void
   onClose: () => void
 }
 
@@ -16,6 +18,10 @@ export function TileDialog({ tile, icon: initialIcon, onSave, onClose }: Props) 
   const [name, setName] = useState(tile?.name ?? '')
   const [url, setUrl] = useState(tile?.url ?? '')
   const [icon, setIcon] = useState(initialIcon)
+  // En befintlig rutas kategori räknas som ett eget val. För en ny ruta följer
+  // förslaget adressen, tills man själv väljer något
+  const [picked, setPicked] = useState<Category | undefined>(tile?.category)
+  const category = picked ?? suggestCategory(url)
   const [iconError, setIconError] = useState<string | null>(null)
 
   useEffect(() => {
@@ -43,7 +49,7 @@ export function TileDialog({ tile, icon: initialIcon, onSave, onClose }: Props) 
           if (!u.startsWith('http://') && !u.startsWith('https://')) {
             u = 'https://' + u
           }
-          onSave(n, u, icon)
+          onSave(n, u, category, icon)
         }}
       >
         <input
@@ -61,6 +67,17 @@ export function TileDialog({ tile, icon: initialIcon, onSave, onClose }: Props) 
           value={url}
           onChange={e => setUrl(e.target.value)}
         />
+
+        <label className="dialog-category">
+          Kategori
+          <select value={category} onChange={e => setPicked(e.target.value as Category)}>
+            {CATEGORIES.map(c => (
+              <option key={c.id} value={c.id}>
+                {c.name}
+              </option>
+            ))}
+          </select>
+        </label>
 
         <div className="dialog-icon">
           {icon && <img src={icon} alt="Egen ikon" />}

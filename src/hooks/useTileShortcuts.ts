@@ -1,5 +1,6 @@
 // Siffertangenterna 1-9 öppnar rutorna
 import { useEffect, useState } from 'react'
+import { logOpen } from '../lib/stats'
 import type { Tile } from '../types'
 
 // Skriver man i ett fält ska siffrorna hamna där, inte öppna en ruta
@@ -38,6 +39,7 @@ export function useTileShortcuts(tiles: Tile[], enabled: boolean, animatePress: 
       e.preventDefault()
       const newTab = e.shiftKey
       const open = () => {
+        logOpen(tile.id)
         if (newTab) window.open(tile.url, '_blank', 'noopener')
         else window.location.href = tile.url
       }

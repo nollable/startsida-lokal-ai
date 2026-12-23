@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, useState, type CSSProperties } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react'
 import type { WeatherScene } from '../lib/weatherScene'
 import type { Tile } from '../types'
 import { AddTile } from './AddTile'
@@ -7,6 +7,11 @@ import { LinkTile } from './LinkTile'
 type Props = {
   tiles: Tile[]
   canDrag: boolean // av medan man söker, annars blir ordningen förvirrande
+  searching: boolean
+  dragId: string | null // rutan som dras, delas med kategoriraden
+  onDragStart: (id: string) => void
+  onDragEnd: () => void
+  onToggleFavorite: (id: string) => void
   onReorder: (ids: string[]) => void
   onEdit: (tile: Tile) => void
   onRemove: (id: string) => void
@@ -30,8 +35,7 @@ function pageBox(el: HTMLElement): Box {
   }
 }
 
-export function SpeedDial({ tiles, canDrag, onReorder, onEdit, onRemove, onAdd, showKeys, icons, pressedId, scene }: Props) {
-  const [dragId, setDragId] = useState<string | null>(null)
+export function SpeedDial({ tiles, canDrag, searching, dragId, onDragStart, onDragEnd, onToggleFavorite, onReorder, onEdit, onRemove, onAdd, showKeys, icons, pressedId, scene }: Props) {
   // Förhandsordningen medan man drar. null = ingen drag pågår, visa tiles som de är.
   const [order, setOrder] = useState<string[] | null>(null)
 
@@ -40,7 +44,9 @@ export function SpeedDial({ tiles, canDrag, onReorder, onEdit, onRemove, onAdd, 
   const before = useRef<Map<string, Box> | null>(null) // var rutorna SYNS precis före en ändring
 
   const byId = new Map(tiles.map(tile => [tile.id, tile]))
-  const shown = order ? order.flatMap(id => byId.get(id) ?? []) : tiles
+  // Förhandsordningen gäller bara under draget. Släpps rutan på en kategori
+  // försvinner den härifrån, och då ska den gamla förhandsordningen inte leva kvar
+  const shown = dragId && order ? order.flatMap(id => byId.get(id) ?? []) : tiles
 
   // Spara var rutorna syns just nu, mitt i en ev. pågående animering
   function captureVisible() {
@@ -76,6 +82,22 @@ export function SpeedDial({ tiles, canDrag, onReorder, onEdit, onRemove, onAdd, 
     slots.current = nextSlots
   })
 
+  // Ändrar man fönstrets storlek flyttas rutorna utan att React ritar om. Då blir
+  // de sparade platserna gamla, och nästa omritning (t.ex. nytt väder) skulle
+  // animera rutorna från de gamla platserna. Uppdatera platserna direkt i stället.
+  useEffect(() => {
+    function refreshSlots() {
+      const next = new Map<string, Box>()
+      nodes.current.forEach((el, id) => {
+        el.getAnimations().forEach(a => a.cancel())
+        next.set(id, pageBox(el))
+      })
+      slots.current = next
+    }
+    window.addEventListener('resize', refreshSlots)
+    return () => window.removeEventListener('resize', refreshSlots)
+  }, [])
+
   // Vilken ruta är musen över? Vi jämför med platserna där rutorna HÖR HEMMA,
   // inte där de syns just nu. Annars hittar musen rutor som är på väg förbi
   // mitt i animeringen, och då börjar allt flimra fram och tillbaka.
@@ -89,7 +111,7 @@ export function SpeedDial({ tiles, canDrag, onReorder, onEdit, onRemove, onAdd, 
   }
 
   function handleDragOver(x: number, y: number) {
-    if (!dragId) return
+    if (!dragId || !byId.has(dragId)) return // t.ex. en ruta från en panel
     const overId = tileAt(x, y)
     if (!overId || overId === dragId) return
 
@@ -107,7 +129,7 @@ export function SpeedDial({ tiles, canDrag, onReorder, onEdit, onRemove, onAdd, 
 
   function endDrag() {
     captureVisible() // så att rutorna glider tillbaka om man avbryter
-    setDragId(null)
+    onDragEnd()
     setOrder(null)
   }
 
@@ -120,7 +142,7 @@ export function SpeedDial({ tiles, canDrag, onReorder, onEdit, onRemove, onAdd, 
 
   return (
     <main id="links">
-      {tiles.length === 0 && <div id="no-results">Inga resultat hittades</div>}
+      {searching && tiles.length === 0 && <div id="no-results">Inga resultat hittades</div>}
       <div
         className={classes.join(' ')}
         style={sway}
@@ -139,8 +161,8 @@ export function SpeedDial({ tiles, canDrag, onReorder, onEdit, onRemove, onAdd, 
         }}
         onDrop={e => {
           e.preventDefault()
-          if (order) onReorder(order) // spara förhandsordningen på riktigt
-          setDragId(null)
+          if (dragId && order) onReorder(order) // spara förhandsordningen på riktigt
+          onDragEnd()
           setOrder(null)
         }}
       >
@@ -158,9 +180,13 @@ export function SpeedDial({ tiles, canDrag, onReorder, onEdit, onRemove, onAdd, 
             shortcut={showKeys && index < 9 ? index + 1 : undefined}
             onEdit={() => onEdit(tile)}
             onRemove={() => onRemove(tile.id)}
+            onToggleFavorite={() => onToggleFavorite(tile.id)}
             draggable={canDrag}
             isDragging={dragId === tile.id}
-            onDragStart={() => setDragId(tile.id)}
+            onDragStart={() => {
+              setOrder(null)
+              onDragStart(tile.id)
+            }}
             onDragEnd={() => {
               if (dragId) endDrag() // släpptes utanför rutnätet
             }}
