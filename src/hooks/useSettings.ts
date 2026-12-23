@@ -2,6 +2,7 @@ import type { Settings } from '../types'
 import { useLocalStorage } from './useLocalStorage'
 
 const DEFAULT_SETTINGS: Settings = {
+  tileStyle: 'standard',
   glow: true,
   greeting: true,
   name: '',

@@ -1,5 +1,7 @@
 import type { DragEvent, Ref } from 'react'
+import type { WeatherScene } from '../lib/weatherScene'
 import type { Tile } from '../types'
+import { TileWeather } from './TileWeather'
 
 type Props = {
   tile: Tile
@@ -13,6 +15,8 @@ type Props = {
   onDragEnd: () => void
   shortcut?: number // siffran i hörnet, 1-9
   icon?: string // egen uppladdad ikon, går före loggan
+  pressed: boolean // nedtryckt med siffertangenten
+  scene?: WeatherScene // väder på rutan, bara i knappstilen "Väderstyrd"
 }
 
 const FALLBACK_LOGO = 'logo/default.svg'
@@ -36,12 +40,15 @@ export function LinkTile({
   onDragEnd,
   shortcut,
   icon,
+  pressed,
+  scene,
 }: Props) {
   const custom = icon ?? tile.logo
   const src = custom ?? faviconUrl(tile.url)
 
   const classes = ['tile', 'tile-custom']
   if (isDragging) classes.push('is-dragging')
+  if (pressed) classes.push('is-pressed')
 
   return (
     <a
@@ -73,6 +80,7 @@ export function LinkTile({
             }
           }}
         />
+        {scene && <TileWeather scene={scene} />}
         {shortcut !== undefined && (
           <span className="tile-key" aria-hidden="true">
             {shortcut}

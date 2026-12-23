@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { THEMES } from '../data/themes'
+import { TILE_STYLES } from '../data/tileStyles'
 import { exportBackup, importBackup } from '../lib/backup'
 import { disableSync, enableSync, isSyncEnabled, syncAvailable } from '../lib/sync'
 import type { Settings, Theme } from '../types'
@@ -116,6 +117,29 @@ export function SettingsMenu({
               </button>
             ))}
           </div>
+        </section>
+
+        <section>
+          <h3>Knappstil</h3>
+          <div className="settings-tile-styles">
+            {TILE_STYLES.map(style => (
+              <button
+                key={style.id}
+                type="button"
+                className={style.id === settings.tileStyle ? 'tile-style is-active' : 'tile-style'}
+                aria-pressed={style.id === settings.tileStyle}
+                onClick={() => updateSettings({ tileStyle: style.id })}
+              >
+                <i className={style.icon} aria-hidden="true"></i>
+                <span>{style.name}</span>
+              </button>
+            ))}
+          </div>
+          {settings.tileStyle === 'weather' && (
+            <p className="settings-hint">
+              Rutorna följer vädret ute, även med ett annat tema än Väder. Dra musen över en snöig ruta så rasar snön.
+            </p>
+          )}
         </section>
 
         <section>

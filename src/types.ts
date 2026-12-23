@@ -31,8 +31,12 @@ export type Theme = {
   accent: string
 }
 
+// Hur rutorna ser ut, oberoende av temat. Se data/tileStyles.ts
+export type TileStyle = 'standard' | 'weather' | 'keys' | 'neon' | 'sticker'
+
 // Inställningar som går att slå av och på i menyn
 export type Settings = {
+  tileStyle: TileStyle // knappstilen
   glow: boolean // ljussken som följer musen över rutorna
   greeting: boolean // hälsning ovanför klockan
   name: string // namnet i hälsningen

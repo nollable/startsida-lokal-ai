@@ -1,4 +1,5 @@
-import { useLayoutEffect, useRef, useState } from 'react'
+import { useLayoutEffect, useRef, useState, type CSSProperties } from 'react'
+import type { WeatherScene } from '../lib/weatherScene'
 import type { Tile } from '../types'
 import { AddTile } from './AddTile'
 import { LinkTile } from './LinkTile'
@@ -12,6 +13,8 @@ type Props = {
   onAdd: () => void
   showKeys: boolean // visa siffrorna 1-9 i hörnet
   icons: Record<string, string> // egna ikoner per ruta-id
+  pressedId: string | null // rutan som trycks ner med siffertangenten
+  scene?: WeatherScene // skickas bara med i knappstilen "Väderstyrd"
 }
 
 // En rutas plats på sidan (i sidkoordinater, så att scroll inte stör)
@@ -27,7 +30,7 @@ function pageBox(el: HTMLElement): Box {
   }
 }
 
-export function SpeedDial({ tiles, canDrag, onReorder, onEdit, onRemove, onAdd, showKeys, icons }: Props) {
+export function SpeedDial({ tiles, canDrag, onReorder, onEdit, onRemove, onAdd, showKeys, icons, pressedId, scene }: Props) {
   const [dragId, setDragId] = useState<string | null>(null)
   // Förhandsordningen medan man drar. null = ingen drag pågår, visa tiles som de är.
   const [order, setOrder] = useState<string[] | null>(null)
@@ -108,11 +111,19 @@ export function SpeedDial({ tiles, canDrag, onReorder, onEdit, onRemove, onAdd, 
     setOrder(null)
   }
 
+  // Väderstyrda rutor gungar i vinden. Under en svag bris hänger de still
+  const breeze = scene ? scene.wind + scene.gust * 0.8 : 0
+  const classes = ['tiles']
+  if (breeze > 0.25) classes.push('is-windy')
+  if (scene && scene.thunder > 0.05) classes.push('is-thunder')
+  const sway = { '--sway': `${(breeze * 1.5).toFixed(2)}deg` } as CSSProperties
+
   return (
     <main id="links">
       {tiles.length === 0 && <div id="no-results">Inga resultat hittades</div>}
       <div
-        className="tiles"
+        className={classes.join(' ')}
+        style={sway}
         onDragOver={e => {
           if (!dragId) return
           e.preventDefault() // krävs för att släpp ska tillåtas
@@ -142,6 +153,8 @@ export function SpeedDial({ tiles, canDrag, onReorder, onEdit, onRemove, onAdd, 
             }}
             tile={tile}
             icon={icons[tile.id]}
+            pressed={pressedId === tile.id}
+            scene={scene}
             shortcut={showKeys && index < 9 ? index + 1 : undefined}
             onEdit={() => onEdit(tile)}
             onRemove={() => onRemove(tile.id)}
@@ -153,7 +166,7 @@ export function SpeedDial({ tiles, canDrag, onReorder, onEdit, onRemove, onAdd, 
             }}
           />
         ))}
-        <AddTile onClick={onAdd} />
+        <AddTile scene={scene} onClick={onAdd} />
       </div>
     </main>
   )

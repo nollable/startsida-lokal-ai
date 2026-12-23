@@ -1,5 +1,5 @@
 // Siffertangenterna 1-9 öppnar rutorna
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import type { Tile } from '../types'
 
 // Skriver man i ett fält ska siffrorna hamna där, inte öppna en ruta
@@ -13,9 +13,15 @@ function isTyping(): boolean {
   )
 }
 
+// Så länge syns tangenten nedtryckt innan sidan öppnas
+const PRESS_MS = 130
+
 // 1-9 öppnar ruta nummer 1-9 bland de som syns. Shift + siffra öppnar i ny flik.
 // Vi läser e.code ('Digit3', 'Numpad3') och inte e.key, eftersom Shift+3 ger '#'.
-export function useTileShortcuts(tiles: Tile[], enabled: boolean) {
+// Med animatePress trycks rutan ner först. Returnerar id:t på rutan som är nedtryckt.
+export function useTileShortcuts(tiles: Tile[], enabled: boolean, animatePress: boolean) {
+  const [pressedId, setPressedId] = useState<string | null>(null)
+
   useEffect(() => {
     if (!enabled) return
 
@@ -30,14 +36,25 @@ export function useTileShortcuts(tiles: Tile[], enabled: boolean) {
       if (!tile) return
 
       e.preventDefault()
-      if (e.shiftKey) {
-        window.open(tile.url, '_blank', 'noopener')
-      } else {
-        window.location.href = tile.url
+      const newTab = e.shiftKey
+      const open = () => {
+        if (newTab) window.open(tile.url, '_blank', 'noopener')
+        else window.location.href = tile.url
       }
+      if (!animatePress) {
+        open()
+        return
+      }
+      setPressedId(tile.id)
+      window.setTimeout(() => {
+        setPressedId(null) // annars är den nere när man backar tillbaka
+        open()
+      }, PRESS_MS)
     }
 
     document.addEventListener('keydown', onKey)
     return () => document.removeEventListener('keydown', onKey)
-  }, [tiles, enabled])
+  }, [tiles, enabled, animatePress])
+
+  return pressedId
 }

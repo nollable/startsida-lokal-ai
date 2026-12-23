@@ -35,9 +35,10 @@ export default function App() {
   // rutan som väntar på bekräftelse innan den tas bort
   const [removing, setRemoving] = useState<Tile | null>(null)
 
-  // Vädret hämtas när widgeten ELLER vädertemat används
+  // Vädret hämtas när widgeten, vädertemat ELLER väderstyrda rutor används
   const weatherTheme = active.id === 'theme-weather'
-  const weather = useWeather(settings.weatherGeo, settings.weather || weatherTheme)
+  const weatherTiles = settings.tileStyle === 'weather'
+  const weather = useWeather(settings.weatherGeo, settings.weather || weatherTheme || weatherTiles)
   // Egna värden från felsökningspanelen, används i stället för SMHI tills "Återställ"
   const [override, setOverride] = useState<WeatherScene | null>(null)
 
@@ -57,10 +58,18 @@ export default function App() {
     document.body.classList.toggle('glow-enabled', settings.glow)
   }, [settings.glow])
 
+  // Knappstilen är också en klass på <body>, bredvid temat
+  useEffect(() => {
+    if (settings.tileStyle === 'standard') return
+    const name = `tiles-${settings.tileStyle}`
+    document.body.classList.add(name)
+    return () => document.body.classList.remove(name)
+  }, [settings.tileStyle])
+
   const visible = tiles.filter(tile =>
     tile.name.toLowerCase().includes(search.toLowerCase())
   )
-  useTileShortcuts(visible, settings.shortcuts)
+  const pressedId = useTileShortcuts(visible, settings.shortcuts, settings.tileStyle === 'keys')
 
   // Enter i sökfältet: en träff öppnas, annars sök på DuckDuckGo
   function handleSubmit() {
@@ -94,7 +103,7 @@ export default function App() {
         updateSettings={updateSettings}
       />
       {weatherTheme && <WeatherBackground scene={scene} />}
-      {weatherTheme && (
+      {(weatherTheme || weatherTiles) && (
         <WeatherDebug
           scene={scene}
           override={override}
@@ -124,6 +133,8 @@ export default function App() {
         onAdd={() => setEditing('new')}
         showKeys={settings.shortcuts}
         icons={icons}
+        pressedId={pressedId}
+        scene={weatherTiles ? scene : undefined}
       />
       <RecentlyClosed items={recent.items} onRestore={recent.restore} />
       {editing && (
