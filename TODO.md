@@ -39,6 +39,7 @@ Löpande lista över vad som ska byggas på startsidan. Bocka av med `[x]` när 
 
 ## Klart
 
+- [x] Språkbyte svenska/engelska med react-i18next
 - [x] React-omskrivning (Vite + React + TS), mergad till main
 - [x] Inställningsmeny med av/på för det mesta
 - [x] Backup export/import

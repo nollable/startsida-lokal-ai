@@ -1,3 +1,4 @@
+import i18n from '../i18n'
 import { pushToSync, SYNC_KEYS } from './sync'
 
 const BACKUP_KEYS = ['tiles', 'selected-theme', 'settings', 'note', 'tile-icons']
@@ -40,11 +41,11 @@ export async function importBackup(file: File) {
   try {
     parsed = JSON.parse(await file.text()) as Partial<BackupFile>
   } catch {
-    throw new Error('Filen gick inte att läsa.')
+    throw new Error(i18n.t('error.fileUnreadable'))
   }
 
   if (parsed.app !== 'startsida' || !parsed.data || !Array.isArray(parsed.data.tiles)) {
-    throw new Error('Filen ser inte ut som en backup från startsidan.')
+    throw new Error(i18n.t('error.notABackup'))
   }
 
   for (const key of BACKUP_KEYS) {

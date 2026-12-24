@@ -42,7 +42,7 @@ function hostname(url: string): string {
 // Fyller i det som saknas i äldre data (localStorage, backup eller synk):
 // rutan blir favorit och får kategori efter sin domän
 function normalize(tile: StoredTile): Tile {
-  const known = CATEGORIES.some(c => c.id === tile.category)
+  const known = CATEGORIES.some(id => id === tile.category)
   return {
     ...tile,
     category: known && tile.category ? tile.category : suggestCategory(tile.url),

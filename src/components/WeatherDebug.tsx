@@ -1,8 +1,10 @@
 import { useEffect, useState } from 'react'
+import type { TFunction } from 'i18next'
+import { useTranslation } from 'react-i18next'
 import { timeFormat, symbolText } from '../lib/smhi'
 import { nightFromDayTime, sceneFromWeather, sunTimes, type WeatherScene } from '../lib/weatherScene'
 
-const PHASES = ['Natt', 'Morgon', 'Förmiddag', 'Dag', 'Eftermiddag', 'Kväll']
+const PHASES = [0, 1, 2, 3, 4, 5] as const // texterna: debug.phase i i18n/locales
 const SYMBOL_CODES = Array.from({ length: 27 }, (_, i) => i + 1)
 const SPIN_SECONDS = 30
 
@@ -45,12 +47,12 @@ type Props = {
   setPreviewDate: (ms: number | null) => void
 }
 
-function timeOfDayText(dayTime: number): string {
+function timeOfDayText(dayTime: number, t: TFunction): string {
   const i = Math.floor(dayTime) % 6
-  return `${PHASES[i]} → ${PHASES[(i + 1) % 6]}`
+  return `${t(`debug.phase.${PHASES[i]}`)} → ${t(`debug.phase.${PHASES[(i + 1) % 6]}`)}`
 }
 
-// yyyy-mm-dd i lokal tid, formatet som datumfältet vill ha
+// yyyy-mm-dd i lokal tid, formatet som datumfältet vill ha. Därför alltid sv-SE, oavsett språk
 function dateValue(ms: number): string {
   return new Date(ms).toLocaleDateString('sv-SE')
 }
@@ -61,6 +63,7 @@ function clockText(ms: number): string {
 
 // Liten panel för att tvinga fram väder och tid på dygnet. Alt+Shift+D visar/döljer den.
 export function WeatherDebug({ scene, override, setOverride, base, lat, lon, now, previewDate, setPreviewDate }: Props) {
+  const { t } = useTranslation()
   const [open, setOpen] = useState(false)
   const [spinning, setSpinning] = useState(false)
   const [tour, setTour] = useState<number | null>(null) // plats i TOUR, null = av
@@ -159,22 +162,24 @@ export function WeatherDebug({ scene, override, setOverride, base, lat, lon, now
   }
 
   return (
-    <aside className="weather-debug" aria-label="Väderfelsökning">
-      <h2>Väderfelsökning{override ? ' (egna värden)' : ''}</h2>
+    <aside className="weather-debug" aria-label={t('debug.title')}>
+      <h2>
+        {t('debug.title')} {override && t('debug.customValues')}
+      </h2>
       <p className="weather-debug-info">
-        Tid på dygnet: <strong>{timeOfDayText(scene.dayTime)}</strong>
+        {t('debug.timeOfDay')} <strong>{timeOfDayText(scene.dayTime, t)}</strong>
         <br />
-        Natt: <strong>{scene.night.toFixed(2)}</strong>
+        {t('debug.night')} <strong>{scene.night.toFixed(2)}</strong>
         <br />
         {typeof sun === 'object' ? (
           <>
-            Soluppgång <strong>{clockText(sun.sunrise)}</strong>, solnedgång{' '}
+            {t('debug.sunrise')} <strong>{clockText(sun.sunrise)}</strong>, {t('debug.sunset')}{' '}
             <strong>{clockText(sun.sunset)}</strong>
           </>
         ) : sun === 'polarNight' ? (
-          'Solen går inte upp idag'
+          t('debug.polarNight')
         ) : (
-          'Solen går inte ned idag'
+          t('debug.midnightSun')
         )}
       </p>
 
@@ -194,7 +199,7 @@ export function WeatherDebug({ scene, override, setOverride, base, lat, lon, now
       ))}
 
       <label className="weather-debug-row">
-        <span>datum</span>
+        <span>{t('debug.date')}</span>
         <input
           type="date"
           value={dateValue(previewDate ?? now)}
@@ -203,7 +208,7 @@ export function WeatherDebug({ scene, override, setOverride, base, lat, lon, now
       </label>
 
       <select
-        aria-label="Symbolkod"
+        aria-label={t('debug.symbolCode')}
         value=""
         onChange={e => {
           setTour(null)
@@ -211,20 +216,20 @@ export function WeatherDebug({ scene, override, setOverride, base, lat, lon, now
         }}
       >
         <option value="" disabled>
-          Symbolkod…
+          {t('debug.symbolCode')}…
         </option>
         {SYMBOL_CODES.map(code => (
           <option key={code} value={code}>
-            {code} {symbolText(code)}
+            {code} {symbolText(code, t)}
           </option>
         ))}
       </select>
 
       {tour !== null && (
         <p className="weather-debug-info">
-          Visar:{' '}
+          {t('debug.showing')}{' '}
           <strong>
-            {symbolText(TOUR[tour].code)}, {TOUR[tour].wind} m/s
+            {symbolText(TOUR[tour].code, t)}, {TOUR[tour].wind} m/s
           </strong>
         </p>
       )}
@@ -235,14 +240,14 @@ export function WeatherDebug({ scene, override, setOverride, base, lat, lon, now
           className={tour !== null ? 'is-active' : undefined}
           onClick={() => (tour === null ? showTour(0) : setTour(null))}
         >
-          Visa alla väder
+          {t('debug.showAll')}
         </button>
         <button
           type="button"
           className={spinning ? 'is-active' : undefined}
           onClick={() => setSpinning(s => !s)}
         >
-          Spola dygnet
+          {t('debug.spinDay')}
         </button>
         <button
           type="button"
@@ -253,7 +258,7 @@ export function WeatherDebug({ scene, override, setOverride, base, lat, lon, now
             setPreviewDate(null)
           }}
         >
-          Återställ
+          {t('debug.reset')}
         </button>
       </div>
     </aside>

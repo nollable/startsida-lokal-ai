@@ -374,7 +374,8 @@ body {
 /* Vädret nere till höger. Infällt som "Nyligen stängda": genomskinligt och
    utan ruta. Utfällt får det glasbakgrund och full opacitet. Bara färger,
    skugga och opacitet tonas, så inget hoppar eller blinkar. */
-#weather {
+#weather,
+.recent {
   position: fixed;
   right: 16px;
   bottom: 16px;
@@ -400,30 +401,30 @@ body {
 }
 
 #weather:hover,
-#weather:focus-visible {
+#weather:focus-visible,
+.recent:hover,
+.recent:focus-within {
   opacity: 0.85;
 }
 
-#weather.is-expanded {
+/* Samma glas som kategoripanelen: ingen fyllning eller skugga, bara oskärpa och kant */
+#weather.is-expanded,
+.recent.is-expanded {
   opacity: 1;
-  background:
-    radial-gradient(120% 60% at 0% 0%, var(--accent-glow), transparent 60%),
-    var(--surface);
   border-color: var(--glass-border);
   backdrop-filter: blur(16px);
   text-shadow: none;
-  box-shadow:
-    0 10px 15px -3px rgba(0, 0, 0, 0.3),
-    0 4px 6px -2px rgba(0, 0, 0, 0.2);
 }
 
-#weather:focus-visible {
+#weather:focus-visible,
+.recent:has(.recent-toggle:focus-visible) {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
 }
 
 /* Tunn CSS-pil längst ned: uppåt när infällt, nedåt när utfällt */
-#weather::after {
+#weather::after,
+.recent::after {
   content: '';
   position: absolute;
   bottom: 7px;
@@ -440,11 +441,14 @@ body {
 }
 
 #weather:hover::after,
-#weather:focus-visible::after {
+#weather:focus-visible::after,
+.recent:hover::after,
+.recent:focus-within::after {
   opacity: 0.6;
 }
 
-#weather.is-expanded::after {
+#weather.is-expanded::after,
+.recent.is-expanded::after {
   bottom: 9px;
   transform: translateX(-50%) rotate(45deg);
 }
@@ -459,11 +463,11 @@ body {
   display: flex;
   align-items: center;
   gap: 6px;
-  font-size: 0.68rem;
-  font-weight: 700;
-  color: var(--accent);
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--muted);
   text-transform: uppercase;
-  letter-spacing: 0.12em;
+  letter-spacing: 0.08em;
 }
 
 .weather-main {
@@ -670,7 +674,8 @@ body {
 
 /* ---------- Utfällt läge ---------- */
 
-.weather-details {
+.weather-details,
+.recent-body {
   display: grid;
   grid-template-rows: 0fr;
   opacity: 0;
@@ -679,12 +684,14 @@ body {
     opacity 0.35s ease;
 }
 
-#weather.is-expanded .weather-details {
+#weather.is-expanded .weather-details,
+.recent.is-expanded .recent-body {
   grid-template-rows: 1fr;
   opacity: 1;
 }
 
-.weather-details-inner {
+.weather-details-inner,
+.recent-inner {
   overflow: hidden;
   min-height: 0;
 }
@@ -1567,17 +1574,22 @@ body {
 /* Bakgrunden kan vara ljus: hälsning, datum och namn under rutorna får skugga */
 .theme-weather #clock-area,
 .theme-weather .tile,
+.theme-weather #weather,
 .theme-weather .recent {
   text-shadow: 0 1px 4px rgba(6, 12, 28, 0.75);
 }
 
 /* Widgeten står på marken i bilden och behöver synas lite mer än i andra teman */
-.theme-weather #weather {
+.theme-weather #weather,
+.theme-weather .recent {
   opacity: 0.9;
 }
 .theme-weather #weather:hover,
 .theme-weather #weather:focus-visible,
-.theme-weather #weather.is-expanded {
+.theme-weather #weather.is-expanded,
+.theme-weather .recent:hover,
+.theme-weather .recent:focus-within,
+.theme-weather .recent.is-expanded {
   opacity: 1;
 }
 
@@ -2041,75 +2053,44 @@ html::-webkit-scrollbar-thumb:hover {
   color: var(--text);
 }
 
-/* Nyligen stängda flikar, hopfällbar lista nere till vänster.
-   Ingen panel: bara dämpad text som smälter in i bakgrunden och
-   blir tydligare när musen är över den. */
+/* Nyligen stängda flikar nere till vänster. Utseende och animation delas med
+   väderwidgeten (#weather), här finns bara det som skiljer. */
 .recent {
-  position: fixed;
-  left: 12px;
-  bottom: 12px;
+  right: auto;
+  left: 16px;
   z-index: 2000; /* under inställningarna (3000) */
   width: min(300px, calc(100vw - 32px));
-  opacity: 0.55;
-  transition: opacity 0.25s ease;
 }
-.recent:hover,
-.recent:focus-within {
-  opacity: 1;
-}
+/* Rubriken är diskret, i samma stil som kategorierna längst ner */
 .recent-toggle {
-  display: inline-flex;
+  display: flex;
   align-items: center;
-  gap: 8px;
-  min-height: 44px;
-  padding: 0 8px;
+  gap: 6px;
+  color: var(--muted);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  width: 100%;
+  padding: 0;
   border: none;
   background: transparent;
-  color: var(--muted);
-  font: inherit;
-  font-size: 0.75rem;
-  letter-spacing: 0.04em;
+  font-family: inherit;
+  text-align: left;
+  text-shadow: inherit;
   cursor: pointer;
-  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.6);
 }
-.recent-toggle:hover,
-.recent-toggle:focus-visible {
+.recent:hover .recent-toggle {
   color: var(--text);
-  outline: none;
 }
-.recent-count {
-  font-size: 0.7rem;
-  opacity: 0.7;
-}
-.recent-chevron {
-  font-size: 0.65rem;
-  transition: transform 0.2s ease;
-}
-.recent-toggle[aria-expanded='true'] .recent-chevron {
-  transform: rotate(180deg);
-}
-/* Listan glider fram i stället för att dyka upp: höjden går från 0 till
-   innehållets höjd (grid-trick), samtidigt som den tonas in och lyfts lite. */
-.recent-body {
-  display: grid;
-  grid-template-rows: 0fr;
-  opacity: 0;
-  transform: translateY(6px);
-  transition:
-    grid-template-rows 0.3s cubic-bezier(0.22, 1, 0.36, 1),
-    opacity 0.25s ease,
-    transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
-}
-.recent-body.is-open {
-  grid-template-rows: 1fr;
-  opacity: 1;
-  transform: none;
+.recent-toggle:focus-visible {
+  outline: none; /* ramen ritas runt hela kortet */
 }
 .recent-list {
-  min-height: 0;
-  overflow: hidden;
-  margin: 0;
-  padding: 0;
+  margin: 12px 0 0;
+  padding: 4px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.03);
   list-style: none;
 }
 .recent-item {
@@ -2121,13 +2102,13 @@ html::-webkit-scrollbar-thumb:hover {
   padding: 0 8px;
   box-sizing: border-box;
   border: none;
-  border-radius: 8px;
+  border-radius: 10px;
   background: transparent;
   color: var(--muted);
   font: inherit;
   font-size: 0.8rem;
   text-align: left;
-  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.6);
+  text-shadow: inherit;
   cursor: pointer;
   transition:
     color 0.15s ease,
@@ -2237,14 +2218,16 @@ html::-webkit-scrollbar-thumb:hover {
   .note-panel {
     animation: none;
   }
-  .recent-chevron,
+  .recent,
+  .recent::after,
   .recent-body,
   #weather,
   #weather::after,
   .weather-details {
     transition: none;
   }
-  #weather {
+  #weather,
+  .recent {
     animation: none;
   }
 }
@@ -2344,6 +2327,13 @@ html::-webkit-scrollbar-thumb:hover {
 /* ---------- Knappstilar ----------
    Klassen tiles-xxx på <body> styr rutornas form, temat styr färgerna.
    Standard har ingen klass. Ny stil: regler här och en rad i data/tileStyles.ts. */
+
+/* Språkvalet högst upp i inställningarna, samma knappar som stilväljaren */
+.settings-languages {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+}
 
 /* Väljaren i inställningarna */
 .settings-tile-styles {

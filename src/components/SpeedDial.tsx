@@ -1,4 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react'
+import { useTranslation } from 'react-i18next'
 import type { WeatherScene } from '../lib/weatherScene'
 import type { Tile } from '../types'
 import { AddTile } from './AddTile'
@@ -36,6 +37,7 @@ function pageBox(el: HTMLElement): Box {
 }
 
 export function SpeedDial({ tiles, canDrag, searching, dragId, onDragStart, onDragEnd, onToggleFavorite, onReorder, onEdit, onRemove, onAdd, showKeys, icons, pressedId, scene }: Props) {
+  const { t } = useTranslation()
   // Förhandsordningen medan man drar. null = ingen drag pågår, visa tiles som de är.
   const [order, setOrder] = useState<string[] | null>(null)
 
@@ -142,7 +144,7 @@ export function SpeedDial({ tiles, canDrag, searching, dragId, onDragStart, onDr
 
   return (
     <main id="links">
-      {searching && tiles.length === 0 && <div id="no-results">Inga resultat hittades</div>}
+      {searching && tiles.length === 0 && <div id="no-results">{t('search.noResults')}</div>}
       <div
         className={classes.join(' ')}
         style={sway}

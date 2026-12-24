@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { faviconUrl, handleIconError } from '../lib/favicon'
 import {
   STATS_DAYS,
@@ -21,11 +22,12 @@ type Props = {
 
 // Topplista över hur många dagar varje ruta använts
 export function StatsDialog({ tiles, icons, onToggleFavorite, onClose }: Props) {
+  const { t } = useTranslation()
   const dialogRef = useRef<HTMLDialogElement>(null)
   const [log] = useState(readLog)
   const [access, setAccess] = useState(false)
   const [history, setHistory] = useState<Map<string, Set<string>>>()
-  const [error, setError] = useState<string | null>(null)
+  const [error, setError] = useState<'historyUnreadable' | 'permission' | null>(null)
 
   useEffect(() => {
     const dialog = dialogRef.current
@@ -42,7 +44,7 @@ export function StatsDialog({ tiles, icons, onToggleFavorite, onClose }: Props) 
       .then(setHistory)
       .catch(e => {
         console.warn('Kunde inte läsa historiken', e)
-        setError('Historiken gick inte att läsa. Ladda om sidan och försök igen.')
+        setError('historyUnreadable')
       })
   }, [access, hosts])
 
@@ -52,32 +54,30 @@ export function StatsDialog({ tiles, icons, onToggleFavorite, onClose }: Props) 
       setAccess(await requestHistoryAccess())
     } catch (e) {
       console.warn('Kunde inte fråga om historiken', e)
-      setError('Det gick inte att fråga om behörighet.')
+      setError('permission')
     }
   }
 
   const rows = tiles
     .map(tile => ({ tile, days: countDays(log[tile.id], history?.get(hostOf(tile.url))) }))
-    .sort((a, b) => b.days - a.days || a.tile.name.localeCompare(b.tile.name, 'sv'))
+    .sort((a, b) => b.days - a.days || a.tile.name.localeCompare(b.tile.name, t('locale')))
 
   return (
     <dialog id="stats-dialog" ref={dialogRef} onClose={onClose}>
-      <h2>Statistik</h2>
+      <h2>{t('common.statistics')}</h2>
       <p className="stats-hint">
-        Antal dagar varje ruta använts de senaste {STATS_DAYS} dagarna.{' '}
-        {access
-          ? 'Bygger på webbläsarhistoriken och öppningar från startsidan.'
-          : 'Bygger bara på öppningar från startsidan.'}
+        {t('stats.intro', { n: STATS_DAYS })}{' '}
+        {access ? t('stats.withHistory') : t('stats.withoutHistory')}
       </p>
 
       {!access && historyAvailable() && (
         <button type="button" className="stats-allow" onClick={allowHistory}>
-          Ta med webbläsarhistoriken
+          {t('stats.includeHistory')}
         </button>
       )}
       {error && (
         <p className="stats-hint" role="alert">
-          {error}
+          {t(`error.${error}`)}
         </p>
       )}
 
@@ -93,14 +93,12 @@ export function StatsDialog({ tiles, icons, onToggleFavorite, onClose }: Props) 
                 onError={e => handleIconError(e.currentTarget, custom, tile.url)}
               />
               <span className="stats-name">{tile.name}</span>
-              <span className="stats-days">
-                {days} {days === 1 ? 'dag' : 'dagar'}
-              </span>
+              <span className="stats-days">{t('stats.days', { count: days })}</span>
               <button
                 type="button"
                 className="stats-star"
-                title={tile.favorite ? 'Ta bort från favoriter' : 'Gör till favorit'}
-                aria-label={`Favorit: ${tile.name}`}
+                title={tile.favorite ? t('tile.removeFavorite') : t('tile.addFavorite')}
+                aria-label={t('tile.favoriteNamed', { name: tile.name })}
                 aria-pressed={tile.favorite}
                 onClick={() => onToggleFavorite(tile.id)}
               >
@@ -113,7 +111,7 @@ export function StatsDialog({ tiles, icons, onToggleFavorite, onClose }: Props) 
 
       <div className="dialog-buttons">
         <button type="button" onClick={() => dialogRef.current?.close()}>
-          Stäng
+          {t('common.close')}
         </button>
       </div>
     </dialog>

@@ -7,4 +7,4 @@
 - TypeScript strict. Använd aldrig `any`.
 - Gör bara den uppgift du blir tillsagd. Ändra bara filerna som uppgiften nämner.
 - Ändra aldrig privata filer (`*.private.*`).
-- All text som syns på sidan är på svenska.
+- All text som syns på sidan ligger i `src/i18n/locales/sv.json` och `en.json` och hämtas med `t('...')`. Skriv aldrig text direkt i komponenterna, och lägg alltid till nya texter i båda filerna.

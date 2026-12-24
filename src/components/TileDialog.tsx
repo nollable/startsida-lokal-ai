@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { CATEGORIES } from '../data/categories'
 import { suggestCategory } from '../data/domains'
 import { readIconFile } from '../lib/icons'
@@ -13,6 +14,7 @@ type Props = {
 
 // Dialogen för både "Lägg till" och "Ändra". Den visas så fort den ritas ut.
 export function TileDialog({ tile, icon: initialIcon, onSave, onClose }: Props) {
+  const { t } = useTranslation()
   const dialogRef = useRef<HTMLDialogElement>(null)
   const fileRef = useRef<HTMLInputElement>(null)
   const [name, setName] = useState(tile?.name ?? '')
@@ -34,7 +36,7 @@ export function TileDialog({ tile, icon: initialIcon, onSave, onClose }: Props) 
       setIcon(await readIconFile(file))
       setIconError(null)
     } catch (e) {
-      setIconError(e instanceof Error ? e.message : 'Filen gick inte att läsa.')
+      setIconError(e instanceof Error ? e.message : t('error.fileUnreadable'))
     }
   }
 
@@ -54,7 +56,7 @@ export function TileDialog({ tile, icon: initialIcon, onSave, onClose }: Props) 
       >
         <input
           type="text"
-          placeholder="Namn"
+          placeholder={t('tileDialog.name')}
           required
           autoFocus
           value={name}
@@ -62,31 +64,31 @@ export function TileDialog({ tile, icon: initialIcon, onSave, onClose }: Props) 
         />
         <input
           type="text"
-          placeholder="Adress"
+          placeholder={t('tileDialog.address')}
           required
           value={url}
           onChange={e => setUrl(e.target.value)}
         />
 
         <label className="dialog-category">
-          Kategori
+          {t('tileDialog.category')}
           <select value={category} onChange={e => setPicked(e.target.value as Category)}>
-            {CATEGORIES.map(c => (
-              <option key={c.id} value={c.id}>
-                {c.name}
+            {CATEGORIES.map(id => (
+              <option key={id} value={id}>
+                {t(`category.${id}`)}
               </option>
             ))}
           </select>
         </label>
 
         <div className="dialog-icon">
-          {icon && <img src={icon} alt="Egen ikon" />}
+          {icon && <img src={icon} alt={t('tileDialog.customIcon')} />}
           <button type="button" onClick={() => fileRef.current?.click()}>
-            <i className="fa-solid fa-image"></i> {icon ? 'Byt ikon' : 'Egen ikon'}
+            <i className="fa-solid fa-image"></i> {icon ? t('tileDialog.changeIcon') : t('tileDialog.customIcon')}
           </button>
           {icon && (
             <button type="button" onClick={() => setIcon(undefined)}>
-              Ta bort ikon
+              {t('tileDialog.removeIcon')}
             </button>
           )}
           <input
@@ -102,12 +104,12 @@ export function TileDialog({ tile, icon: initialIcon, onSave, onClose }: Props) 
           />
         </div>
         <p className={iconError ? 'dialog-hint is-error' : 'dialog-hint'}>
-          {iconError ?? 'SVG eller PNG, max 100 kB. Utan egen ikon används sajtens favicon.'}
+          {iconError ?? t('tileDialog.iconHint')}
         </p>
 
-        <button type="submit">{tile ? 'Spara ändring' : 'Spara'}</button>
+        <button type="submit">{tile ? t('tileDialog.saveChange') : t('tileDialog.save')}</button>
         <button type="button" onClick={() => dialogRef.current?.close()}>
-          Avbryt
+          {t('common.cancel')}
         </button>
       </form>
     </dialog>

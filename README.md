@@ -66,6 +66,7 @@ Det här är startsidan jag har i webbläsaren varje dag. Den körs som ett till
 | Snabbanteckning | En liten anteckning uppe till höger som sparas av sig själv |
 | Teman | 13 teman, från Grafit och Synthwave till det animerade Väder |
 | Knappstilar | Standard, Väderstyrd, Tangenter, Neon och Klistermärken. I Väderstyrd lägger sig snön på rutorna, och den rasar när du drar musen över |
+| Språk | Svenska eller engelska, byts direkt i inställningarna |
 | Backup | Exportera och importera rutor, ikoner, tema, inställningar och anteckning som en JSON-fil |
 | Synk | Valfri synk mellan dina datorer via webbläsarens egen synk. Egna ikoner följer inte med, men finns i backupen |
 
@@ -127,6 +128,7 @@ Efter ändringar i koden kör du `npm run build` igen och klickar på uppdatera-
 **Gör den till din egen:**
 
 - Lägg till, ändra och ta bort rutor direkt på sidan. Startlistan för en ny installation ligger i `src/data/links.ts`.
+- Texterna på sidan ligger i `src/i18n/locales/sv.json` och `en.json`.
 - Domänerna som styr kategoriförslagen ligger i `src/data/domains.ts`.
 - Vädret använder webbläsarens position om du tillåter det, annars Stockholm. En egen standardplats lägger du i `src/data/weather.private.ts`, som git ignorerar:
 
@@ -159,6 +161,7 @@ Behörigheten till webbläsarhistoriken är valfri. Den efterfrågas först när
 | Del | Vad |
 |---|---|
 | Sidan | React 19 och TypeScript 6, byggd med Vite 8 |
+| Språk | i18next och react-i18next |
 | Grafik | Canvas 2D och SVG, inga grafikbibliotek |
 | Stil | Vanlig CSS i en fil, teman som klasser på `<body>` |
 | Tillägg | Manifest V3 |
@@ -250,6 +253,7 @@ startsida-lokal-ai/
 │   ├── components/     # Rutor, kategorier, meny, statistik, väder m.m.
 │   ├── hooks/          # Logik för rutor, tema, inställningar, väder och anteckning
 │   ├── data/           # Startlänkar, kategorier, domäner, teman och standardplats
+│   ├── i18n/           # Språkval och alla texter på svenska och engelska
 │   ├── lib/            # SMHI, synk, backup, statistik, årstider och scenen
 │   │   └── weatherArt/ # Himmel, moln, nederbörd, mark, träd, djur och högtider
 │   ├── types.ts        # Gemensamma typer

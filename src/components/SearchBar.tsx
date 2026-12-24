@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react'
+import { useTranslation } from 'react-i18next'
 
 type Props = {
   search: string
@@ -7,6 +8,7 @@ type Props = {
 }
 
 export function SearchBar({ search, setSearch, onSubmit }: Props) {
+  const { t } = useTranslation()
   const inputRef = useRef<HTMLInputElement>(null)
 
   // "/" hoppar till sökfältet, om man inte redan skriver i ett fält
@@ -36,7 +38,7 @@ export function SearchBar({ search, setSearch, onSubmit }: Props) {
             ref={inputRef}
             id="search"
             type="search"
-            placeholder="Sök..."
+            placeholder={t('search.placeholder')}
             autoComplete="off"
             value={search}
             onChange={e => setSearch(e.target.value)}

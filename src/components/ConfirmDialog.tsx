@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react'
+import { useTranslation } from 'react-i18next'
 
 type Props = {
   message: string
@@ -9,6 +10,7 @@ type Props = {
 
 // En snyggare ersättare för webbläsarens confirm()
 export function ConfirmDialog({ message, confirmText, onConfirm, onClose }: Props) {
+  const { t } = useTranslation()
   const dialogRef = useRef<HTMLDialogElement>(null)
 
   useEffect(() => {
@@ -21,7 +23,7 @@ export function ConfirmDialog({ message, confirmText, onConfirm, onClose }: Prop
       <p>{message}</p>
       <div className="dialog-buttons">
         <button type="button" onClick={() => dialogRef.current?.close()} autoFocus>
-          Avbryt
+          {t('common.cancel')}
         </button>
         <button type="button" className="danger" onClick={onConfirm}>
           {confirmText}

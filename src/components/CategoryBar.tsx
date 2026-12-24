@@ -1,4 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { CATEGORIES } from '../data/categories'
 import type { Category, Tile } from '../types'
 import { LinkTile } from './LinkTile'
@@ -31,6 +32,7 @@ export function CategoryBar({
   onDragEnd,
   onMove,
 }: Props) {
+  const { t } = useTranslation()
   const barRef = useRef<HTMLDivElement>(null)
   const [over, setOver] = useState<Category | null>(null) // knappen man håller över
   const [dragging, setDragging] = useState(false)
@@ -80,22 +82,22 @@ export function CategoryBar({
   }, [open, onOpenChange])
 
   const inCategory = (id: Category) => tiles.filter(tile => tile.category === id)
-  const shown = CATEGORIES.filter(c => dragging || inCategory(c.id).length > 0)
+  const shown = CATEGORIES.filter(id => dragging || inCategory(id).length > 0)
   // Senast öppnade kategorin ligger kvar, så att panelen har innehåll medan den fälls ihop
   const [last, setLast] = useState(open)
   if (open && open !== last) setLast(open)
-  const current = CATEGORIES.find(c => c.id === (open ?? last))
+  const current = open ?? last
 
   return (
-    <nav className="categories" aria-label="Kategorier">
+    <nav className="categories" aria-label={t('category.heading')}>
       <div className={open ? 'category-drawer is-open' : 'category-drawer'} inert={!open}>
         <div className="category-clip">
           {current && (
-            <section className="category-panel" id="category-panel" aria-label={current.name}>
-              <div className="category-content" key={current.id}>
-                <h2>{current.name}</h2>
+            <section className="category-panel" id="category-panel" aria-label={t(`category.${current}`)}>
+              <div className="category-content" key={current}>
+                <h2>{t(`category.${current}`)}</h2>
                 <div className="category-tiles">
-                  {inCategory(current.id).map(tile => (
+                  {inCategory(current).map(tile => (
                     <LinkTile
                       key={tile.id}
                       tile={tile}
@@ -120,19 +122,19 @@ export function CategoryBar({
       <div className="category-bar" ref={barRef}>
         {shown.map(category => {
           const classes = ['category-button']
-          if (over === category.id) classes.push('is-over')
+          if (over === category) classes.push('is-over')
           return (
             <button
-              key={category.id}
+              key={category}
               type="button"
               className={classes.join(' ')}
-              aria-expanded={open === category.id}
-              aria-controls={open === category.id ? 'category-panel' : undefined}
-              onClick={() => onOpenChange(open === category.id ? null : category.id)}
+              aria-expanded={open === category}
+              aria-controls={open === category ? 'category-panel' : undefined}
+              onClick={() => onOpenChange(open === category ? null : category)}
               onDragOver={e => {
                 if (!dragId) return
                 e.preventDefault() // krävs för att släpp ska tillåtas
-                setOver(category.id)
+                setOver(category)
               }}
               onDragLeave={e => {
                 if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setOver(null)
@@ -140,11 +142,11 @@ export function CategoryBar({
               onDrop={e => {
                 e.preventDefault()
                 setOver(null)
-                if (dragId) onMove(dragId, category.id)
+                if (dragId) onMove(dragId, category)
               }}
             >
-              <span>{category.name}</span>
-              <span className="category-count">{inCategory(category.id).length}</span>
+              <span>{t(`category.${category}`)}</span>
+              <span className="category-count">{inCategory(category).length}</span>
             </button>
           )
         })}

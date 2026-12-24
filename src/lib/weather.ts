@@ -6,6 +6,9 @@ import { DEFAULT_LOCATION } from '../data/weather'
 import type { WeatherLocation } from '../types'
 import { round2, shortPlaceName, SMHI_PARAMS, type SmhiPost } from './smhi'
 
+// Sparas som namn när ortnamnet är okänt. Widgeten visar det på valt språk
+export const UNKNOWN_PLACE = 'Min plats'
+
 export const REFRESH_INTERVAL = 30 * 60 * 1000 // 30 minuter
 export const STALE_AFTER = 2 * 60 * 60 * 1000 // 2 timmar
 const CACHE_MAX_AGE = 24 * 60 * 60 * 1000 // gamla platser rensas efter ett dygn
@@ -144,12 +147,12 @@ async function getPlaceName(lat: number, lon: number): Promise<string> {
     const response = await fetch(url)
     if (!response.ok) throw new Error(`HTTP ${response.status}`)
     const json = (await response.json()) as ReverseGeocode
-    const name = shortPlaceName(json.locality || json.city || 'Min plats')
+    const name = shortPlaceName(json.locality || json.city || UNKNOWN_PLACE)
     write(key, name)
     return name
   } catch (e) {
     console.warn('Kunde inte hämta ortnamn:', e)
-    return 'Min plats'
+    return UNKNOWN_PLACE
   }
 }
 

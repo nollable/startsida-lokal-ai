@@ -2,6 +2,8 @@
 // 'tile-icons', en per ruta (id -> ikon). De synkas inte: webbläsarens synk
 // tar bara 8 kB per värde, och en enda SVG kan vara större. De följer med i backupen.
 
+import i18n from '../i18n'
+
 const MAX_BYTES = 100 * 1024
 const TYPES = ['image/svg+xml', 'image/png']
 
@@ -12,10 +14,10 @@ const PADDING = 0.04
 export async function readIconFile(file: File): Promise<string> {
   const isSvg = file.type === 'image/svg+xml' || file.name.toLowerCase().endsWith('.svg')
   if (!TYPES.includes(file.type) && !isSvg) {
-    throw new Error('Välj en .svg- eller .png-fil.')
+    throw new Error(i18n.t('error.iconType'))
   }
   if (file.size > MAX_BYTES) {
-    throw new Error('Filen är för stor (max 100 kB).')
+    throw new Error(i18n.t('error.iconSize'))
   }
 
   if (isSvg) return trimSvg(await file.text())
@@ -23,7 +25,7 @@ export async function readIconFile(file: File): Promise<string> {
   const dataUrl = await new Promise<string>((resolve, reject) => {
     const reader = new FileReader()
     reader.onload = () => resolve(String(reader.result))
-    reader.onerror = () => reject(new Error('Filen gick inte att läsa.'))
+    reader.onerror = () => reject(new Error(i18n.t('error.fileUnreadable')))
     reader.readAsDataURL(file)
   })
   return trimPng(dataUrl)
@@ -35,7 +37,7 @@ function loadImage(src: string): Promise<HTMLImageElement> {
   return new Promise((resolve, reject) => {
     const img = new Image()
     img.onload = () => resolve(img)
-    img.onerror = () => reject(new Error('Bilden gick inte att läsa.'))
+    img.onerror = () => reject(new Error(i18n.t('error.imageUnreadable')))
     img.src = src
   })
 }
@@ -118,7 +120,7 @@ async function trimSvg(text: string): Promise<string> {
   const doc = new DOMParser().parseFromString(text, 'image/svg+xml')
   const svg = doc.documentElement
   if (svg.nodeName.toLowerCase() !== 'svg' || doc.querySelector('parsererror')) {
-    throw new Error('SVG-filen gick inte att läsa.')
+    throw new Error(i18n.t('error.svgUnreadable'))
   }
 
   // Ta bort allt som kan köra kod, eftersom filen läggs in på sidan för att mätas

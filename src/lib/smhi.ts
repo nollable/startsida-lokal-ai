@@ -1,6 +1,8 @@
 // Ren logik för SMHI-prognosen: typer, symboler, tider och uträkningar.
 // Inget här läser från nätet eller lagringen, så allt går att testa direkt.
 
+import type { TFunction } from 'i18next'
+
 const TZ = 'Europe/Stockholm'
 export const HOUR_COUNT = 6
 export const DAY_COUNT = 5
@@ -21,38 +23,9 @@ export type SmhiPost = {
   }
 }
 
-const SYMBOLS: Record<number, string> = {
-  1: 'Klart',
-  2: 'Lätt molnighet',
-  3: 'Halvklart',
-  4: 'Molnigt',
-  5: 'Mycket moln',
-  6: 'Mulet',
-  7: 'Dimma',
-  8: 'Lätt regnskur',
-  9: 'Regnskur',
-  10: 'Kraftig regnskur',
-  11: 'Åskskur',
-  12: 'Lätt by av regn och snö',
-  13: 'By av regn och snö',
-  14: 'Kraftig by av regn och snö',
-  15: 'Lätt snöby',
-  16: 'Snöby',
-  17: 'Kraftig snöby',
-  18: 'Lätt regn',
-  19: 'Regn',
-  20: 'Kraftigt regn',
-  21: 'Åska',
-  22: 'Lätt snöblandat regn',
-  23: 'Snöblandat regn',
-  24: 'Kraftigt snöblandat regn',
-  25: 'Lätt snöfall',
-  26: 'Snöfall',
-  27: 'Ymnigt snöfall',
-}
-
-export function symbolText(code: number): string {
-  return SYMBOLS[code] ?? 'Okänd'
+// Vädersymbolerna 1-27 i ord. t skickas in, så att filen inte beror på valt språk
+export function symbolText(code: number, t: TFunction): string {
+  return t(`weather.symbol.${code as 1}`, { defaultValue: t('weather.unknown') })
 }
 
 // Köldeffekt (wind chill). Gäller bara under 10° och när det blåser.
@@ -80,6 +53,7 @@ export const timeFormat = new Intl.DateTimeFormat('sv-SE', {
   hourCycle: 'h23',
 })
 
+// Används bara för att räkna, visas aldrig. sv-SE ska stå kvar oavsett språk
 const dayHourFormat = new Intl.DateTimeFormat('sv-SE', {
   timeZone: TZ,
   year: 'numeric',
@@ -88,8 +62,6 @@ const dayHourFormat = new Intl.DateTimeFormat('sv-SE', {
   hour: '2-digit',
   hourCycle: 'h23',
 })
-
-const weekdayFormat = new Intl.DateTimeFormat('sv-SE', { timeZone: TZ, weekday: 'short' })
 
 // { day: 'ÅÅÅÅ-MM-DD', hour: 0-23 } i svensk tid
 export function stockholmParts(date: Date): { day: string; hour: number } {
@@ -151,7 +123,7 @@ export type WeatherView = {
 }
 
 // Min/max och symbol (helst kl 12) per dag, från idag och framåt
-export function dailyForecast(data: SmhiPost[], now: number): DayView[] {
+export function dailyForecast(data: SmhiPost[], now: number, t: TFunction): DayView[] {
   const groups = new Map<string, { post: SmhiPost; hour: number }[]>()
   for (const post of data) {
     const { day, hour } = stockholmParts(new Date(post.time))
@@ -160,6 +132,7 @@ export function dailyForecast(data: SmhiPost[], now: number): DayView[] {
     groups.set(day, list)
   }
 
+  const weekdayFormat = new Intl.DateTimeFormat(t('locale'), { timeZone: TZ, weekday: 'short' })
   const today = stockholmParts(new Date(now)).day
   const days: DayView[] = []
 
@@ -173,9 +146,9 @@ export function dailyForecast(data: SmhiPost[], now: number): DayView[] {
 
     days.push({
       key: day,
-      label: day === today ? 'Idag' : weekdayFormat.format(new Date(posts[0].post.time)),
+      label: day === today ? t('weather.today') : weekdayFormat.format(new Date(posts[0].post.time)),
       code: symbol,
-      symbol: symbolText(symbol),
+      symbol: symbolText(symbol, t),
       min: Math.round(Math.min(...temps)),
       max: Math.round(Math.max(...temps)),
       from: 0,
@@ -200,6 +173,7 @@ export function buildWeatherView(
   data: SmhiPost[],
   now: number,
   isNight: (ms: number) => boolean,
+  t: TFunction,
 ): WeatherView {
   const index = findIndexForHour(data, currentHourStart(now))
   const current = data[index].data
@@ -211,7 +185,7 @@ export function buildWeatherView(
     const risk = post.data.probability_of_precipitation
     return {
       key: post.time,
-      label: i === 0 ? 'Nu' : timeFormat.format(new Date(post.time)),
+      label: i === 0 ? t('weather.now') : timeFormat.format(new Date(post.time)),
       code: post.data.symbol_code,
       night: isNight(Date.parse(post.time)),
       windy: post.data.wind_speed >= WINDY,
@@ -227,11 +201,13 @@ export function buildWeatherView(
     code: current.symbol_code,
     night: isNight(now),
     windy: wind >= WINDY,
-    symbol: symbolText(current.symbol_code),
-    wind: Number.isFinite(wind) ? `Vind ${wind} m/s` : 'Vind –',
+    symbol: symbolText(current.symbol_code, t),
+    wind: Number.isFinite(wind) ? t('weather.wind', { speed: wind }) : t('weather.windUnknown'),
     feels:
-      Math.abs(feels - current.air_temperature) >= 1 ? `känns som ${Math.round(feels)}°` : null,
+      Math.abs(feels - current.air_temperature) >= 1
+        ? t('weather.feelsLike', { temp: Math.round(feels) })
+        : null,
     hours,
-    days: dailyForecast(data, now),
+    days: dailyForecast(data, now, t),
   }
 }

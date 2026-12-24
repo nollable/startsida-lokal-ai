@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import type { useWeather } from '../hooks/useWeather'
 import { buildWeatherView, timeFormat } from '../lib/smhi'
-import { STALE_AFTER } from '../lib/weather'
+import { STALE_AFTER, UNKNOWN_PLACE } from '../lib/weather'
 import { isDark } from '../lib/weatherScene'
 import { WeatherIcon } from './WeatherIcon'
 
@@ -46,19 +47,21 @@ type Props = {
 }
 
 export function WeatherWidget({ weather }: Props) {
+  const { t } = useTranslation()
   const { result, loading, failed, now, refresh } = weather
   const [expanded, setExpanded] = useState(false)
 
   const view = useMemo(() => {
     if (!result) return null
     const { lat, lon } = result.place
-    return buildWeatherView(result.data, now, ms => isDark(lat, lon, ms))
-  }, [result, now])
+    return buildWeatherView(result.data, now, ms => isDark(lat, lon, ms), t)
+  }, [result, now, t])
 
   if (!result || !view) {
-    return failed ? <div id="weather">Väder ej tillgängligt</div> : null
+    return failed ? <div id="weather">{t('weather.unavailable')}</div> : null
   }
 
+  const place = result.place.name === UNKNOWN_PLACE ? t('weather.myPlace') : result.place.name
   const stale = now - result.timestamp > STALE_AFTER
   const toggle = () => setExpanded(!expanded)
 
@@ -78,7 +81,7 @@ export function WeatherWidget({ weather }: Props) {
         }
       }}
     >
-      <Block className="weather-location" text={result.place.name} />
+      <Block className="weather-location" text={place} />
 
       <div className="weather-main">
         <Block className={view.cold ? 'weather-now is-cold' : 'weather-now'} text={view.temp} />
@@ -129,14 +132,16 @@ export function WeatherWidget({ weather }: Props) {
                 'weather-refresh' + (loading ? ' is-loading' : '') + (stale ? ' is-stale' : '')
               }
               tabIndex={expanded ? 0 : -1}
-              title={stale ? 'Väderdatan kan vara inaktuell' : 'Hämta ny väderdata'}
+              title={stale ? t('weather.stale') : t('weather.refresh')}
               onClick={e => {
                 e.stopPropagation()
                 refresh()
               }}
             >
               <span className="weather-refresh-text">
-                {loading ? 'Uppdaterar…' : `Uppdaterad ${timeFormat.format(new Date(result.timestamp))}`}
+                {loading
+                  ? t('weather.updating')
+                  : t('weather.updated', { time: timeFormat.format(new Date(result.timestamp)) })}
               </span>
               <i className="fa-solid fa-rotate-right weather-refresh-icon" aria-hidden="true"></i>
             </button>

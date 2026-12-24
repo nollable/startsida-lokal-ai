@@ -1,7 +1,9 @@
 import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { NOTE_MAX, useNote } from '../hooks/useNote'
 
 export function NoteWidget() {
+  const { t } = useTranslation()
   const [open, setOpen] = useState(false)
   const { text, setText, flush, saved } = useNote()
 
@@ -16,8 +18,8 @@ export function NoteWidget() {
         <div className="note-panel">
           <textarea
             className="note-text"
-            aria-label="Anteckning"
-            placeholder="Skriv något..."
+            aria-label={t('note.title')}
+            placeholder={t('note.placeholder')}
             maxLength={NOTE_MAX}
             autoFocus
             value={text}
@@ -29,15 +31,15 @@ export function NoteWidget() {
             <span>
               {text.length}/{NOTE_MAX}
             </span>
-            <span>{saved ? 'Sparad' : 'Sparar...'}</span>
+            <span>{saved ? t('note.saved') : t('note.saving')}</span>
           </div>
         </div>
       )}
       <button
         type="button"
         className="note-button"
-        title="Anteckning"
-        aria-label="Anteckning"
+        title={t('note.title')}
+        aria-label={t('note.title')}
         aria-expanded={open}
         onClick={() => (open ? close() : setOpen(true))}
       >

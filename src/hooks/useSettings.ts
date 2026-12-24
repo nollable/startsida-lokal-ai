@@ -1,7 +1,9 @@
+import { DEFAULT_LANGUAGE } from '../i18n'
 import type { Settings } from '../types'
 import { useLocalStorage } from './useLocalStorage'
 
 const DEFAULT_SETTINGS: Settings = {
+  language: DEFAULT_LANGUAGE,
   tileStyle: 'standard',
   glow: true,
   greeting: true,

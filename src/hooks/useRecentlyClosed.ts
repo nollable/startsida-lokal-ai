@@ -1,12 +1,15 @@
 // Nyligen stängda flikar via chrome.sessions
 import { useEffect, useState } from 'react'
 
+// Hur länge sedan. Blir text ("nyss", "5 min", "2 tim") först när den visas
+export type Ago = { unit: 'now' | 'minutes' | 'hours' | 'days'; n: number }
+
 export type ClosedTab = {
   sessionId: string
   title: string
   url: string
   icon: string // favicon via Google, samma som rutorna
-  ago: string // "nyss", "5 min", "2 tim", "3 d"
+  ago: Ago
 }
 
 // Sidor som inte är värda att återställa, t.ex. andra nya flikar
@@ -16,13 +19,13 @@ function sessionsApi(): ChromeSessions | undefined {
   return typeof chrome !== 'undefined' ? chrome?.sessions : undefined
 }
 
-function timeAgo(seconds: number, nowMs: number): string {
+function timeAgo(seconds: number, nowMs: number): Ago {
   const minutes = Math.floor((nowMs / 1000 - seconds) / 60)
-  if (minutes < 1) return 'nyss'
-  if (minutes < 60) return `${minutes} min`
+  if (minutes < 1) return { unit: 'now', n: 0 }
+  if (minutes < 60) return { unit: 'minutes', n: minutes }
   const hours = Math.floor(minutes / 60)
-  if (hours < 24) return `${hours} tim`
-  return `${Math.floor(hours / 24)} d`
+  if (hours < 24) return { unit: 'hours', n: hours }
+  return { unit: 'days', n: Math.floor(hours / 24) }
 }
 
 function toClosedTabs(sessions: ChromeSession[], max: number): ClosedTab[] {

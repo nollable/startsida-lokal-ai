@@ -2,6 +2,8 @@
 // localStorage är alltid huvudlagringen. När synk är på skickas ändringar
 // också till synken, och ändringar från andra datorer läses in.
 
+import i18n from '../i18n'
+
 export const SYNC_KEYS = ['tiles', 'selected-theme', 'settings', 'note']
 
 // Om synk är på sparas bara på den här datorn, aldrig i synken själv.
@@ -54,12 +56,6 @@ export function sameValue(a: unknown, b: unknown): boolean {
 
 // Sparas i localStorage så att felet syns även om menyn öppnas i en senare flik
 const ERROR_KEY = 'sync-error'
-const NAMES: Record<string, string> = {
-  tiles: 'rutorna',
-  'selected-theme': 'temat',
-  settings: 'inställningarna',
-  note: 'anteckningen',
-}
 const listeners = new Set<() => void>()
 
 function readErrors(): Record<string, string> {
@@ -83,10 +79,15 @@ function setError(key: string, message: string | null) {
   listeners.forEach(listener => listener())
 }
 
+// "rutorna", "temat" ... på valt språk
+function nameOf(key: string): string {
+  return i18n.t(`sync.names.${key as 'tiles'}`, { defaultValue: key })
+}
+
 function reason(e: unknown): string {
   const text = e instanceof Error ? e.message : String(e)
-  if (text.includes('MAX_WRITE')) return 'för många ändringar på kort tid'
-  if (text.includes('QUOTA')) return 'det får inte plats i synken'
+  if (text.includes('MAX_WRITE')) return i18n.t('sync.tooManyWrites')
+  if (text.includes('QUOTA')) return i18n.t('sync.quota')
   return text
 }
 
@@ -192,10 +193,7 @@ export async function pushToSync(key: string, value: unknown): Promise<void> {
     setError(key, null)
   } catch (e) {
     console.warn('Kunde inte synka', key, e)
-    setError(
-      key,
-      `Kunde inte synka ${NAMES[key] ?? key}: ${reason(e)}. Senaste ändringen har inte nått dina andra datorer.`
-    )
+    setError(key, i18n.t('sync.pushFailed', { name: nameOf(key), reason: reason(e) }))
   }
 }
 
@@ -217,7 +215,7 @@ export async function pullFromSync(key: string): Promise<unknown> {
     return await read(s, key)
   } catch (e) {
     console.warn('Kunde inte hämta från synk', key, e)
-    setError(key, `Kunde inte hämta ${NAMES[key] ?? key} från synken: ${reason(e)}.`)
+    setError(key, i18n.t('sync.pullFailed', { name: nameOf(key), reason: reason(e) }))
     return undefined
   }
 }
@@ -254,7 +252,7 @@ export function onSyncChange(key: string, callback: (value: unknown) => void) {
 // ('pulled', sidan behöver laddas om). Annars laddas den här datorns upp ('pushed').
 export async function enableSync(): Promise<'pulled' | 'pushed'> {
   const s = storage()
-  if (!s) throw new Error('Synk fungerar bara när sidan körs som tillägg.')
+  if (!s) throw new Error(i18n.t('error.syncNeedsExtension'))
 
   const all = await s.sync.get(null)
   const remote = SYNC_KEYS.map(

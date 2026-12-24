@@ -1,0 +1,228 @@
+{
+  "locale": "sv-SE",
+  "common": {
+    "close": "Stäng",
+    "cancel": "Avbryt",
+    "remove": "Ta bort",
+    "statistics": "Statistik"
+  },
+  "greeting": {
+    "morning": "God morgon",
+    "forenoon": "God förmiddag",
+    "afternoon": "God eftermiddag",
+    "evening": "God kväll",
+    "night": "God natt"
+  },
+  "search": {
+    "placeholder": "Sök...",
+    "noResults": "Inga resultat hittades"
+  },
+  "category": {
+    "heading": "Kategorier",
+    "utveckling": "Utveckling",
+    "homelab": "Homelab",
+    "handla": "Handla",
+    "fritid": "Fritid",
+    "jobb": "Jobb",
+    "vardag": "Vardag",
+    "ovrigt": "Övrigt"
+  },
+  "tile": {
+    "add": "Lägg till",
+    "edit": "Ändra",
+    "editNamed": "Ändra {{name}}",
+    "removeNamed": "Ta bort {{name}}",
+    "confirmRemove": "Vill du ta bort {{name}}?",
+    "favoriteNamed": "Favorit: {{name}}",
+    "addFavorite": "Gör till favorit",
+    "removeFavorite": "Ta bort från favoriter"
+  },
+  "tileDialog": {
+    "name": "Namn",
+    "address": "Adress",
+    "category": "Kategori",
+    "customIcon": "Egen ikon",
+    "changeIcon": "Byt ikon",
+    "removeIcon": "Ta bort ikon",
+    "iconHint": "SVG eller PNG, max 100 kB. Utan egen ikon används sajtens favicon.",
+    "save": "Spara",
+    "saveChange": "Spara ändring"
+  },
+  "note": {
+    "title": "Anteckning",
+    "placeholder": "Skriv något...",
+    "saved": "Sparad",
+    "saving": "Sparar..."
+  },
+  "recent": {
+    "label": "Nyligen stängda flikar",
+    "title": "Nyligen stängda",
+    "ago": {
+      "now": "nyss",
+      "minutes": "{{n}} min",
+      "hours": "{{n}} tim",
+      "days": "{{n}} d"
+    }
+  },
+  "stats": {
+    "intro": "Antal dagar varje ruta använts de senaste {{n}} dagarna.",
+    "withHistory": "Bygger på webbläsarhistoriken och öppningar från startsidan.",
+    "withoutHistory": "Bygger bara på öppningar från startsidan.",
+    "includeHistory": "Ta med webbläsarhistoriken",
+    "days_one": "{{count}} dag",
+    "days_other": "{{count}} dagar"
+  },
+  "settings": {
+    "title": "Inställningar",
+    "titleSyncFailed": "Inställningar (synken misslyckades)",
+    "tabs": {
+      "look": "Utseende",
+      "content": "Innehåll",
+      "data": "Data"
+    },
+    "language": "Språk",
+    "theme": "Tema",
+    "tileStyle": "Knappstil",
+    "tileStyleWeatherHint": "Rutorna följer vädret ute, även med ett annat tema än Väder. Dra musen över en snöig ruta så rasar snön.",
+    "look": "Utseende",
+    "glow": "Ljussken på rutorna",
+    "greeting": "Hälsning ovanför klockan",
+    "namePlaceholder": "Ditt namn (valfritt)",
+    "weather": "Väder",
+    "weatherWidget": "Väderwidget",
+    "useLocation": "Använd min position",
+    "weatherHint": "Utan position visas standardplatsen. Data från SMHI, uppdateras var 30:e minut.",
+    "tools": "Verktyg",
+    "shortcuts": "Siffrorna 1-9 öppnar rutorna",
+    "recentlyClosed": "Nyligen stängda flikar",
+    "note": "Snabbanteckning",
+    "toolsHint": "Shift + siffra öppnar rutan i en ny flik. Stängda flikar syns bara när sidan körs som tillägg.",
+    "backup": "Backup",
+    "backupHint": "Spara rutor, tema och inställningar i en fil.",
+    "export": "Exportera",
+    "import": "Importera",
+    "confirmImport": "Ersätta dina rutor, tema och inställningar med innehållet i backupen?",
+    "sync": "Synk",
+    "syncToggle": "Synka mellan datorer",
+    "syncHint": "Går via Braves synkkedja, så bara dina egna datorer påverkas. Synk av tillägg måste vara på i Braves synkinställningar.",
+    "syncUnavailable": "Fungerar bara när sidan körs som tillägg.",
+    "syncEnabled": "Synk är på. Den här datorns rutor och inställningar är uppladdade."
+  },
+  "theme": {
+    "default": "Standard",
+    "theme-graphite": "Grafit",
+    "theme-ocean": "Ocean",
+    "theme-forest": "Skog",
+    "theme-sunset": "Solnedgång",
+    "theme-aurora": "Norrsken",
+    "theme-synthwave": "Synthwave",
+    "theme-matrix": "Matrix",
+    "theme-coffee": "Kaffe",
+    "theme-space": "Rymd",
+    "theme-snow": "Snöfall",
+    "theme-reef": "Korallrev",
+    "theme-weather": "Väder"
+  },
+  "tileStyle": {
+    "standard": "Standard",
+    "weather": "Väderstyrd",
+    "keys": "Tangenter",
+    "neon": "Neon",
+    "sticker": "Klistermärken"
+  },
+  "sync": {
+    "names": {
+      "tiles": "rutorna",
+      "selected-theme": "temat",
+      "settings": "inställningarna",
+      "note": "anteckningen"
+    },
+    "tooManyWrites": "för många ändringar på kort tid",
+    "quota": "det får inte plats i synken",
+    "pushFailed": "Kunde inte synka {{name}}: {{reason}}. Senaste ändringen har inte nått dina andra datorer.",
+    "pullFailed": "Kunde inte hämta {{name}} från synken: {{reason}}."
+  },
+  "error": {
+    "fileUnreadable": "Filen gick inte att läsa.",
+    "notABackup": "Filen ser inte ut som en backup från startsidan.",
+    "importFailed": "Importen misslyckades.",
+    "syncFailed": "Synk gick inte att slå på.",
+    "syncNeedsExtension": "Synk fungerar bara när sidan körs som tillägg.",
+    "iconType": "Välj en .svg- eller .png-fil.",
+    "iconSize": "Filen är för stor (max 100 kB).",
+    "imageUnreadable": "Bilden gick inte att läsa.",
+    "svgUnreadable": "SVG-filen gick inte att läsa.",
+    "historyUnreadable": "Historiken gick inte att läsa. Ladda om sidan och försök igen.",
+    "permission": "Det gick inte att fråga om behörighet."
+  },
+  "weather": {
+    "unavailable": "Väder ej tillgängligt",
+    "myPlace": "Min plats",
+    "now": "Nu",
+    "today": "Idag",
+    "wind": "Vind {{speed}} m/s",
+    "windUnknown": "Vind –",
+    "feelsLike": "känns som {{temp}}°",
+    "updating": "Uppdaterar…",
+    "updated": "Uppdaterad {{time}}",
+    "stale": "Väderdatan kan vara inaktuell",
+    "refresh": "Hämta ny väderdata",
+    "unknown": "Okänd",
+    "symbol": {
+      "1": "Klart",
+      "2": "Lätt molnighet",
+      "3": "Halvklart",
+      "4": "Molnigt",
+      "5": "Mycket moln",
+      "6": "Mulet",
+      "7": "Dimma",
+      "8": "Lätt regnskur",
+      "9": "Regnskur",
+      "10": "Kraftig regnskur",
+      "11": "Åskskur",
+      "12": "Lätt by av regn och snö",
+      "13": "By av regn och snö",
+      "14": "Kraftig by av regn och snö",
+      "15": "Lätt snöby",
+      "16": "Snöby",
+      "17": "Kraftig snöby",
+      "18": "Lätt regn",
+      "19": "Regn",
+      "20": "Kraftigt regn",
+      "21": "Åska",
+      "22": "Lätt snöblandat regn",
+      "23": "Snöblandat regn",
+      "24": "Kraftigt snöblandat regn",
+      "25": "Lätt snöfall",
+      "26": "Snöfall",
+      "27": "Ymnigt snöfall"
+    }
+  },
+  "debug": {
+    "title": "Väderfelsökning",
+    "customValues": "(egna värden)",
+    "timeOfDay": "Tid på dygnet:",
+    "night": "Natt:",
+    "sunrise": "Soluppgång",
+    "sunset": "solnedgång",
+    "polarNight": "Solen går inte upp idag",
+    "midnightSun": "Solen går inte ned idag",
+    "date": "datum",
+    "symbolCode": "Symbolkod",
+    "showing": "Visar:",
+    "showAll": "Visa alla väder",
+    "spinDay": "Spola dygnet",
+    "reset": "Återställ",
+    "phase": {
+      "0": "Natt",
+      "1": "Morgon",
+      "2": "Förmiddag",
+      "3": "Dag",
+      "4": "Eftermiddag",
+      "5": "Kväll"
+    }
+  },
+  "surprise": {
+    "birthday": "Grattis på födelsedagen!"
+  }
+}

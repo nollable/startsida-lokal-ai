@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { CategoryBar } from './components/CategoryBar'
 import { COMMAND_VAULT_URL } from './data/commandVault'
 import { DEFAULT_LOCATION } from './data/weather'
@@ -34,6 +35,7 @@ import { logOpen, pruneLog } from './lib/stats'
 import type { Category, Tile } from './types'
 
 export default function App() {
+  const { t, i18n } = useTranslation()
   const [search, setSearch] = useState('')
   const { tiles, add, update, remove, reorder, toggleFavorite, moveToCategory } =
     useTiles()
@@ -74,6 +76,11 @@ export default function App() {
     return { ...CLEAR_SCENE, dayTime, night: nightFromDayTime(dayTime) }
   }, [result, now, place.lat, place.lon])
   const scene = override ?? baseScene
+
+  // Språket: useTranslation ritar om alla texter när det byts
+  useEffect(() => {
+    if (i18n.language !== settings.language) void i18n.changeLanguage(settings.language)
+  }, [i18n, settings.language])
 
   // Ljusskenet styrs med en klass på <body>, se style.css
   useEffect(() => {
@@ -235,8 +242,8 @@ export default function App() {
       )}
       {removing && (
         <ConfirmDialog
-          message={`Vill du ta bort ${removing.name}?`}
-          confirmText="Ta bort"
+          message={t('tile.confirmRemove', { name: removing.name })}
+          confirmText={t('common.remove')}
           onConfirm={() => {
             remove(removing.id)
             setIcon(removing.id, undefined)

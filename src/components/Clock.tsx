@@ -1,6 +1,8 @@
 import { useState, useEffect } from 'react'
+import { useTranslation } from 'react-i18next'
 
 export function Clock() {
+  const { t } = useTranslation()
   // 1. Skapa ett state för att hålla koll på nuvarande tid
   const [now, setNow] = useState(new Date())
 
@@ -21,7 +23,7 @@ export function Clock() {
     <>
       {/* Här visar vi tiden (HH:MM) */}
       <div id="clock">
-        {now.toLocaleTimeString('sv-SE', {
+        {now.toLocaleTimeString(t('locale'), {
           hour: '2-digit',
           minute: '2-digit',
         })}
@@ -29,7 +31,7 @@ export function Clock() {
 
       {/* Här visar vi datumet (t.ex. måndag 22 maj) */}
       <div id="date">
-        {now.toLocaleDateString('sv-SE', {
+        {now.toLocaleDateString(t('locale'), {
           weekday: 'long',
           day: 'numeric',
           month: 'long',

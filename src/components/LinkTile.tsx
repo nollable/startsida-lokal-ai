@@ -1,4 +1,5 @@
 import type { DragEvent, Ref } from 'react'
+import { useTranslation } from 'react-i18next'
 import { faviconUrl, handleIconError } from '../lib/favicon'
 import { logOpen } from '../lib/stats'
 import type { WeatherScene } from '../lib/weatherScene'
@@ -37,6 +38,7 @@ export function LinkTile({
   pressed,
   scene,
 }: Props) {
+  const { t } = useTranslation()
   const custom = icon ?? tile.logo
   const src = custom ?? faviconUrl(tile.url)
 
@@ -82,8 +84,8 @@ export function LinkTile({
           <button
             type="button"
             className="tile-action tile-action-star"
-            title={tile.favorite ? 'Ta bort från favoriter' : 'Gör till favorit'}
-            aria-label={`Favorit: ${tile.name}`}
+            title={tile.favorite ? t('tile.removeFavorite') : t('tile.addFavorite')}
+            aria-label={t('tile.favoriteNamed', { name: tile.name })}
             aria-pressed={tile.favorite}
             onClick={e => {
               e.preventDefault()
@@ -96,8 +98,8 @@ export function LinkTile({
           <button
             type="button"
             className="tile-action tile-action-edit"
-            title="Ändra"
-            aria-label={`Ändra ${tile.name}`}
+            title={t('tile.edit')}
+            aria-label={t('tile.editNamed', { name: tile.name })}
             onClick={e => {
               e.preventDefault() // öppna inte länken
               e.stopPropagation()
@@ -109,8 +111,8 @@ export function LinkTile({
           <button
             type="button"
             className="tile-action tile-action-remove"
-            title="Ta bort"
-            aria-label={`Ta bort ${tile.name}`}
+            title={t('common.remove')}
+            aria-label={t('tile.removeNamed', { name: tile.name })}
             onClick={e => {
               e.preventDefault()
               e.stopPropagation()

@@ -1,5 +1,6 @@
 // Ssch! Läs inte vidare om du vill bli överraskad.
 
+import i18n from '../../i18n'
 import { css, type RGB } from './color'
 import { circle, flame, glow, poly, type Stage } from './holidays'
 
@@ -67,7 +68,7 @@ function airship(ctx: Ctx, st: Stage): void {
   ctx.fillStyle = 'rgb(150, 100, 60)'
   ctx.fillRect(x - r * 0.25, y + r * 1.7, r * 0.5, r * 0.35)
 
-  const text = 'Grattis på födelsedagen!'
+  const text = i18n.t('surprise.birthday')
   ctx.font = `700 ${Math.round(cs * 0.55)}px system-ui, sans-serif`
   const tw = ctx.measureText(text).width + cs * 0.8
   const bx = x - r * 1.4 - tw

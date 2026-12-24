@@ -1,0 +1,228 @@
+{
+  "locale": "en-GB",
+  "common": {
+    "close": "Close",
+    "cancel": "Cancel",
+    "remove": "Remove",
+    "statistics": "Statistics"
+  },
+  "greeting": {
+    "morning": "Good morning",
+    "forenoon": "Good morning",
+    "afternoon": "Good afternoon",
+    "evening": "Good evening",
+    "night": "Good night"
+  },
+  "search": {
+    "placeholder": "Search...",
+    "noResults": "No results found"
+  },
+  "category": {
+    "heading": "Categories",
+    "utveckling": "Development",
+    "homelab": "Homelab",
+    "handla": "Shopping",
+    "fritid": "Leisure",
+    "jobb": "Work",
+    "vardag": "Everyday",
+    "ovrigt": "Other"
+  },
+  "tile": {
+    "add": "Add",
+    "edit": "Edit",
+    "editNamed": "Edit {{name}}",
+    "removeNamed": "Remove {{name}}",
+    "confirmRemove": "Do you want to remove {{name}}?",
+    "favoriteNamed": "Favorite: {{name}}",
+    "addFavorite": "Add to favorites",
+    "removeFavorite": "Remove from favorites"
+  },
+  "tileDialog": {
+    "name": "Name",
+    "address": "Address",
+    "category": "Category",
+    "customIcon": "Custom icon",
+    "changeIcon": "Change icon",
+    "removeIcon": "Remove icon",
+    "iconHint": "SVG or PNG, max 100 kB. Without a custom icon, the site's favicon is used.",
+    "save": "Save",
+    "saveChange": "Save changes"
+  },
+  "note": {
+    "title": "Note",
+    "placeholder": "Write something...",
+    "saved": "Saved",
+    "saving": "Saving..."
+  },
+  "recent": {
+    "label": "Recently closed tabs",
+    "title": "Recently closed",
+    "ago": {
+      "now": "just now",
+      "minutes": "{{n}} min",
+      "hours": "{{n}} h",
+      "days": "{{n}} d"
+    }
+  },
+  "stats": {
+    "intro": "Number of days each tile was used in the last {{n}} days.",
+    "withHistory": "Based on browser history and tiles opened from the start page.",
+    "withoutHistory": "Based only on tiles opened from the start page.",
+    "includeHistory": "Include browser history",
+    "days_one": "{{count}} day",
+    "days_other": "{{count}} days"
+  },
+  "settings": {
+    "title": "Settings",
+    "titleSyncFailed": "Settings (sync failed)",
+    "tabs": {
+      "look": "Appearance",
+      "content": "Content",
+      "data": "Data"
+    },
+    "language": "Language",
+    "theme": "Theme",
+    "tileStyle": "Tile style",
+    "tileStyleWeatherHint": "The tiles follow the weather outside, even with a theme other than Weather. Move the mouse over a snowy tile and the snow falls off.",
+    "look": "Appearance",
+    "glow": "Glow on tiles",
+    "greeting": "Greeting above the clock",
+    "namePlaceholder": "Your name (optional)",
+    "weather": "Weather",
+    "weatherWidget": "Weather widget",
+    "useLocation": "Use my location",
+    "weatherHint": "Without your location, the default place is shown. Data from SMHI, updated every 30 minutes.",
+    "tools": "Tools",
+    "shortcuts": "Number keys 1-9 open tiles",
+    "recentlyClosed": "Recently closed tabs",
+    "note": "Quick note",
+    "toolsHint": "Shift + number opens the tile in a new tab. Closed tabs only show when the page runs as an extension.",
+    "backup": "Backup",
+    "backupHint": "Save tiles, theme and settings to a file.",
+    "export": "Export",
+    "import": "Import",
+    "confirmImport": "Replace your tiles, theme and settings with the contents of the backup?",
+    "sync": "Sync",
+    "syncToggle": "Sync between computers",
+    "syncHint": "Uses Brave's sync chain, so only your own computers are affected. Extension sync must be on in Brave's sync settings.",
+    "syncUnavailable": "Only works when the page runs as an extension.",
+    "syncEnabled": "Sync is on. This computer's tiles and settings have been uploaded."
+  },
+  "theme": {
+    "default": "Default",
+    "theme-graphite": "Graphite",
+    "theme-ocean": "Ocean",
+    "theme-forest": "Forest",
+    "theme-sunset": "Sunset",
+    "theme-aurora": "Aurora",
+    "theme-synthwave": "Synthwave",
+    "theme-matrix": "Matrix",
+    "theme-coffee": "Coffee",
+    "theme-space": "Space",
+    "theme-snow": "Snowfall",
+    "theme-reef": "Coral reef",
+    "theme-weather": "Weather"
+  },
+  "tileStyle": {
+    "standard": "Default",
+    "weather": "Weather",
+    "keys": "Keys",
+    "neon": "Neon",
+    "sticker": "Stickers"
+  },
+  "sync": {
+    "names": {
+      "tiles": "the tiles",
+      "selected-theme": "the theme",
+      "settings": "the settings",
+      "note": "the note"
+    },
+    "tooManyWrites": "too many changes in a short time",
+    "quota": "it does not fit in sync storage",
+    "pushFailed": "Could not sync {{name}}: {{reason}}. The latest change has not reached your other computers.",
+    "pullFailed": "Could not fetch {{name}} from sync: {{reason}}."
+  },
+  "error": {
+    "fileUnreadable": "The file could not be read.",
+    "notABackup": "The file does not look like a backup from the start page.",
+    "importFailed": "The import failed.",
+    "syncFailed": "Sync could not be turned on.",
+    "syncNeedsExtension": "Sync only works when the page runs as an extension.",
+    "iconType": "Choose an .svg or .png file.",
+    "iconSize": "The file is too large (max 100 kB).",
+    "imageUnreadable": "The image could not be read.",
+    "svgUnreadable": "The SVG file could not be read.",
+    "historyUnreadable": "The history could not be read. Reload the page and try again.",
+    "permission": "Could not ask for permission."
+  },
+  "weather": {
+    "unavailable": "Weather unavailable",
+    "myPlace": "My location",
+    "now": "Now",
+    "today": "Today",
+    "wind": "Wind {{speed}} m/s",
+    "windUnknown": "Wind –",
+    "feelsLike": "feels like {{temp}}°",
+    "updating": "Updating…",
+    "updated": "Updated {{time}}",
+    "stale": "The weather data may be out of date",
+    "refresh": "Fetch new weather data",
+    "unknown": "Unknown",
+    "symbol": {
+      "1": "Clear",
+      "2": "Nearly clear",
+      "3": "Partly cloudy",
+      "4": "Cloudy",
+      "5": "Very cloudy",
+      "6": "Overcast",
+      "7": "Fog",
+      "8": "Light rain shower",
+      "9": "Rain shower",
+      "10": "Heavy rain shower",
+      "11": "Thunderstorm",
+      "12": "Light sleet shower",
+      "13": "Sleet shower",
+      "14": "Heavy sleet shower",
+      "15": "Light snow shower",
+      "16": "Snow shower",
+      "17": "Heavy snow shower",
+      "18": "Light rain",
+      "19": "Rain",
+      "20": "Heavy rain",
+      "21": "Thunder",
+      "22": "Light sleet",
+      "23": "Sleet",
+      "24": "Heavy sleet",
+      "25": "Light snowfall",
+      "26": "Snowfall",
+      "27": "Heavy snowfall"
+    }
+  },
+  "debug": {
+    "title": "Weather debug",
+    "customValues": "(custom values)",
+    "timeOfDay": "Time of day:",
+    "night": "Night:",
+    "sunrise": "Sunrise",
+    "sunset": "sunset",
+    "polarNight": "The sun does not rise today",
+    "midnightSun": "The sun does not set today",
+    "date": "date",
+    "symbolCode": "Symbol code",
+    "showing": "Showing:",
+    "showAll": "Show all weather",
+    "spinDay": "Spin the day",
+    "reset": "Reset",
+    "phase": {
+      "0": "Night",
+      "1": "Morning",
+      "2": "Late morning",
+      "3": "Day",
+      "4": "Afternoon",
+      "5": "Evening"
+    }
+  },
+  "surprise": {
+    "birthday": "Happy birthday!"
+  }
+}

@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
+import { useTranslation } from 'react-i18next'
 import { THEMES } from '../data/themes'
 import { TILE_STYLES } from '../data/tileStyles'
+import { LANGUAGES } from '../i18n'
 import { exportBackup, importBackup } from '../lib/backup'
 import {
   disableSync,
@@ -16,10 +18,10 @@ import { Toggle } from './Toggle'
 
 type TabId = 'look' | 'content' | 'data'
 
-const TABS: { id: TabId; label: string; icon: string }[] = [
-  { id: 'look', label: 'Utseende', icon: 'fa-solid fa-palette' },
-  { id: 'content', label: 'Innehåll', icon: 'fa-solid fa-puzzle-piece' },
-  { id: 'data', label: 'Data', icon: 'fa-solid fa-database' },
+const TABS: { id: TabId; icon: string }[] = [
+  { id: 'look', icon: 'fa-solid fa-palette' },
+  { id: 'content', icon: 'fa-solid fa-puzzle-piece' },
+  { id: 'data', icon: 'fa-solid fa-database' },
 ]
 
 type Props = {
@@ -37,6 +39,7 @@ export function SettingsMenu({
   updateSettings,
   onOpenStats,
 }: Props) {
+  const { t } = useTranslation()
   const [open, setOpen] = useState(false)
   const [tab, setTab] = useState<TabId>('look')
   const [pendingImport, setPendingImport] = useState<File | null>(null)
@@ -74,10 +77,10 @@ export function SettingsMenu({
       if (result === 'pulled') {
         window.location.reload() // visa det som kom från den andra datorn
       } else {
-        setMessage('Synk är på. Den här datorns rutor och inställningar är uppladdade.')
+        setMessage(t('settings.syncEnabled'))
       }
     } catch (e) {
-      setMessage(e instanceof Error ? e.message : 'Synk gick inte att slå på.')
+      setMessage(e instanceof Error ? e.message : t('error.syncFailed'))
     }
   }
 
@@ -86,7 +89,7 @@ export function SettingsMenu({
       await importBackup(file)
       window.location.reload()
     } catch (e) {
-      setMessage(e instanceof Error ? e.message : 'Importen misslyckades.')
+      setMessage(e instanceof Error ? e.message : t('error.importFailed'))
     }
   }
 
@@ -95,8 +98,8 @@ export function SettingsMenu({
       <button
         type="button"
         className={syncError ? 'settings-button has-error' : 'settings-button'}
-        title={syncError ? 'Inställningar (synken misslyckades)' : 'Inställningar'}
-        aria-label="Inställningar"
+        title={syncError ? t('settings.titleSyncFailed') : t('settings.title')}
+        aria-label={t('settings.title')}
         aria-expanded={open}
         onClick={() => setOpen(!open)}
       >
@@ -108,8 +111,8 @@ export function SettingsMenu({
       {/* inert = går inte att tabba in i panelen när den är stängd */}
       <aside className={open ? 'settings-panel is-open' : 'settings-panel'} inert={!open}>
         <div className="settings-header">
-          <h2>Inställningar</h2>
-          <button type="button" className="settings-close" aria-label="Stäng" onClick={close}>
+          <h2>{t('settings.title')}</h2>
+          <button type="button" className="settings-close" aria-label={t('common.close')} onClick={close}>
             <i className="fa-solid fa-xmark"></i>
           </button>
         </div>
@@ -122,23 +125,23 @@ export function SettingsMenu({
             onOpenStats()
           }}
         >
-          <i className="fa-solid fa-chart-simple" aria-hidden="true"></i> Statistik
+          <i className="fa-solid fa-chart-simple" aria-hidden="true"></i> {t('common.statistics')}
         </button>
 
         <div className="settings-tabs" role="tablist">
-          {TABS.map(t => (
+          {TABS.map(item => (
             <button
-              key={t.id}
+              key={item.id}
               type="button"
               role="tab"
-              id={`settings-tab-${t.id}`}
-              aria-selected={tab === t.id}
+              id={`settings-tab-${item.id}`}
+              aria-selected={tab === item.id}
               aria-controls="settings-body"
-              className={tab === t.id ? 'settings-tab is-active' : 'settings-tab'}
-              onClick={() => setTab(t.id)}
+              className={tab === item.id ? 'settings-tab is-active' : 'settings-tab'}
+              onClick={() => setTab(item.id)}
             >
-              <i className={t.icon} aria-hidden="true"></i>
-              <span>{t.label}</span>
+              <i className={item.icon} aria-hidden="true"></i>
+              <span>{t(`settings.tabs.${item.id}`)}</span>
             </button>
           ))}
         </div>
@@ -152,7 +155,27 @@ export function SettingsMenu({
         {tab === 'look' && (
           <>
         <section>
-          <h3>Tema</h3>
+          <h3>{t('settings.language')}</h3>
+          <div className="settings-languages">
+            {LANGUAGES.map(language => (
+              <button
+                key={language.id}
+                type="button"
+                lang={language.id}
+                className={
+                  language.id === settings.language ? 'tile-style is-active' : 'tile-style'
+                }
+                aria-pressed={language.id === settings.language}
+                onClick={() => updateSettings({ language: language.id })}
+              >
+                {language.name}
+              </button>
+            ))}
+          </div>
+        </section>
+
+        <section>
+          <h3>{t('settings.theme')}</h3>
           <div className="settings-themes">
             {THEMES.map(theme => (
               <button
@@ -169,14 +192,14 @@ export function SettingsMenu({
                     background: `radial-gradient(circle at 30% 30%, ${theme.accent} 0%, ${theme.bg} 75%)`,
                   }}
                 />
-                <span>{theme.name}</span>
+                <span>{t(`theme.${theme.id}`)}</span>
               </button>
             ))}
           </div>
         </section>
 
         <section>
-          <h3>Knappstil</h3>
+          <h3>{t('settings.tileStyle')}</h3>
           <div className="settings-tile-styles">
             {TILE_STYLES.map(style => (
               <button
@@ -187,26 +210,26 @@ export function SettingsMenu({
                 onClick={() => updateSettings({ tileStyle: style.id })}
               >
                 <i className={style.icon} aria-hidden="true"></i>
-                <span>{style.name}</span>
+                <span>{t(`tileStyle.${style.id}`)}</span>
               </button>
             ))}
           </div>
           {settings.tileStyle === 'weather' && (
             <p className="settings-hint">
-              Rutorna följer vädret ute, även med ett annat tema än Väder. Dra musen över en snöig ruta så rasar snön.
+              {t('settings.tileStyleWeatherHint')}
             </p>
           )}
         </section>
 
         <section>
-          <h3>Utseende</h3>
+          <h3>{t('settings.look')}</h3>
           <Toggle
-            label="Ljussken på rutorna"
+            label={t('settings.glow')}
             checked={settings.glow}
             onChange={glow => updateSettings({ glow })}
           />
           <Toggle
-            label="Hälsning ovanför klockan"
+            label={t('settings.greeting')}
             checked={settings.greeting}
             onChange={greeting => updateSettings({ greeting })}
           />
@@ -214,7 +237,7 @@ export function SettingsMenu({
             <input
               className="settings-input"
               type="text"
-              placeholder="Ditt namn (valfritt)"
+              placeholder={t('settings.namePlaceholder')}
               value={settings.name}
               onChange={e => updateSettings({ name: e.target.value })}
             />
@@ -227,43 +250,43 @@ export function SettingsMenu({
         {tab === 'content' && (
           <>
         <section>
-          <h3>Väder</h3>
+          <h3>{t('settings.weather')}</h3>
           <Toggle
-            label="Väderwidget"
+            label={t('settings.weatherWidget')}
             checked={settings.weather}
             onChange={weather => updateSettings({ weather })}
           />
           {settings.weather && (
             <Toggle
-              label="Använd min position"
+              label={t('settings.useLocation')}
               checked={settings.weatherGeo}
               onChange={weatherGeo => updateSettings({ weatherGeo })}
             />
           )}
           <p className="settings-hint">
-            Utan position visas standardplatsen. Data från SMHI, uppdateras var 30:e minut.
+            {t('settings.weatherHint')}
           </p>
         </section>
 
         <section>
-          <h3>Verktyg</h3>
+          <h3>{t('settings.tools')}</h3>
           <Toggle
-            label="Siffrorna 1-9 öppnar rutorna"
+            label={t('settings.shortcuts')}
             checked={settings.shortcuts}
             onChange={shortcuts => updateSettings({ shortcuts })}
           />
           <Toggle
-            label="Nyligen stängda flikar"
+            label={t('settings.recentlyClosed')}
             checked={settings.recentlyClosed}
             onChange={recentlyClosed => updateSettings({ recentlyClosed })}
           />
           <Toggle
-            label="Snabbanteckning"
+            label={t('settings.note')}
             checked={settings.note}
             onChange={note => updateSettings({ note })}
           />
           <p className="settings-hint">
-            Shift + siffra öppnar rutan i en ny flik. Stängda flikar syns bara när sidan körs som tillägg.
+            {t('settings.toolsHint')}
           </p>
         </section>
 
@@ -273,14 +296,14 @@ export function SettingsMenu({
         {tab === 'data' && (
           <>
         <section>
-          <h3>Backup</h3>
-          <p className="settings-hint">Spara rutor, tema och inställningar i en fil.</p>
+          <h3>{t('settings.backup')}</h3>
+          <p className="settings-hint">{t('settings.backupHint')}</p>
           <div className="settings-actions">
             <button type="button" onClick={exportBackup}>
-              <i className="fa-solid fa-download"></i> Exportera
+              <i className="fa-solid fa-download"></i> {t('settings.export')}
             </button>
             <button type="button" onClick={() => fileRef.current?.click()}>
-              <i className="fa-solid fa-upload"></i> Importera
+              <i className="fa-solid fa-upload"></i> {t('settings.import')}
             </button>
             <input
               ref={fileRef}
@@ -297,17 +320,15 @@ export function SettingsMenu({
         </section>
 
         <section>
-          <h3>Synk</h3>
+          <h3>{t('settings.sync')}</h3>
           <Toggle
-            label="Synka mellan datorer"
+            label={t('settings.syncToggle')}
             checked={syncOn}
             disabled={!canSync}
             onChange={handleSyncToggle}
           />
           <p className="settings-hint">
-            {canSync
-              ? 'Går via Braves synkkedja, så bara dina egna datorer påverkas. Synk av tillägg måste vara på i Braves synkinställningar.'
-              : 'Fungerar bara när sidan körs som tillägg.'}
+            {canSync ? t('settings.syncHint') : t('settings.syncUnavailable')}
           </p>
         </section>
 
@@ -325,8 +346,8 @@ export function SettingsMenu({
 
       {pendingImport && (
         <ConfirmDialog
-          message="Ersätta dina rutor, tema och inställningar med innehållet i backupen?"
-          confirmText="Importera"
+          message={t('settings.confirmImport')}
+          confirmText={t('settings.import')}
           onConfirm={() => {
             const file = pendingImport
             setPendingImport(null)
