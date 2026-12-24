@@ -79,10 +79,12 @@ export function LinkTile({
           </span>
         )}
 
-        {/* Knapparna ligger i loggrutan så att de följer med när den lyfts */}
+        {/* Knapparna ligger i loggrutan så att de följer med när den lyfts.
+            tabIndex -1: Tab går från ruta till ruta och hoppar över knapparna */}
         <div className="tile-actions">
           <button
             type="button"
+            tabIndex={-1}
             className="tile-action tile-action-star"
             title={tile.favorite ? t('tile.removeFavorite') : t('tile.addFavorite')}
             aria-label={t('tile.favoriteNamed', { name: tile.name })}
@@ -97,6 +99,7 @@ export function LinkTile({
           </button>
           <button
             type="button"
+            tabIndex={-1}
             className="tile-action tile-action-edit"
             title={t('tile.edit')}
             aria-label={t('tile.editNamed', { name: tile.name })}
@@ -110,6 +113,7 @@ export function LinkTile({
           </button>
           <button
             type="button"
+            tabIndex={-1}
             className="tile-action tile-action-remove"
             title={t('common.remove')}
             aria-label={t('tile.removeNamed', { name: tile.name })}
