@@ -38,15 +38,17 @@
     "removeFavorite": "Remove from favorites"
   },
   "tileDialog": {
+    "newTitle": "New tile",
+    "editTitle": "Edit tile",
     "name": "Name",
     "address": "Address",
     "category": "Category",
     "customIcon": "Custom icon",
     "changeIcon": "Change icon",
     "removeIcon": "Remove icon",
-    "iconHint": "SVG or PNG, max 100 kB. Without a custom icon, the site's favicon is used.",
-    "save": "Save",
-    "saveChange": "Save changes"
+    "iconHint": "Click or drop a file here to change the icon. SVG or PNG, max 100 kB.",
+    "add": "Add",
+    "save": "Save"
   },
   "note": {
     "title": "Note",

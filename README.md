@@ -53,7 +53,7 @@ Det här är startsidan jag har i webbläsaren varje dag. Den körs som ett till
 | Favoriter | Rutorna i mitten. Stjärnan på en ruta slår av och på favorit |
 | Kategorier | Övriga rutor ligger i en rad längst ner: Utveckling, Homelab, Handla, Fritid, Jobb, Vardag och Övrigt. Klicka för att fälla upp en panel |
 | Drag and drop | Dra för att ändra ordning, eller släpp en ruta på en kategori för att flytta dit den |
-| Lägg till och ändra | Namn, adress, kategori och egen ikon (SVG eller PNG, max 100 kB). Kategorin föreslås utifrån domänen |
+| Lägg till och ändra | Klistra in en adress så föreslås namn, kategori och ikon, med förhandsvisning av rutan. Egen ikon (SVG eller PNG, max 100 kB) väljs eller dras dit |
 | Sök | Söker bland alla rutor, även de som ligger i kategorierna. Enter öppnar rutan om det bara finns en träff, annars söker den på DuckDuckGo |
 | Statistik | Visar hur många dagar varje ruta använts de senaste 30 dagarna. Kan räkna med webbläsarhistoriken om du tillåter det |
 

@@ -38,15 +38,17 @@
     "removeFavorite": "Ta bort från favoriter"
   },
   "tileDialog": {
+    "newTitle": "Ny ruta",
+    "editTitle": "Ändra ruta",
     "name": "Namn",
     "address": "Adress",
     "category": "Kategori",
     "customIcon": "Egen ikon",
     "changeIcon": "Byt ikon",
     "removeIcon": "Ta bort ikon",
-    "iconHint": "SVG eller PNG, max 100 kB. Utan egen ikon används sajtens favicon.",
-    "save": "Spara",
-    "saveChange": "Spara ändring"
+    "iconHint": "Klicka eller släpp en fil här för att byta ikon. SVG eller PNG, max 100 kB.",
+    "add": "Lägg till",
+    "save": "Spara"
   },
   "note": {
     "title": "Anteckning",

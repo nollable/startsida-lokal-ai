@@ -236,6 +236,7 @@ export default function App() {
         <TileDialog
           tile={editing === 'new' ? undefined : editing}
           icon={editing === 'new' ? undefined : icons[editing.id]}
+          scene={weatherTiles ? scene : undefined}
           onSave={handleSave}
           onClose={() => setEditing(null)}
         />

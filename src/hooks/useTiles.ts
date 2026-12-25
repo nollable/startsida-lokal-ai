@@ -2,6 +2,7 @@ import { useMemo } from 'react'
 import { CATEGORIES } from '../data/categories'
 import { suggestCategory } from '../data/domains'
 import { LINKS } from '../data/links'
+import { hostname } from '../lib/address'
 import type { Category, StoredTile, Tile } from '../types'
 import { useLocalStorage } from './useLocalStorage'
 
@@ -29,14 +30,6 @@ function createInitialTiles(): StoredTile[] {
   }
 
   return tiles
-}
-
-function hostname(url: string): string {
-  try {
-    return new URL(url).hostname
-  } catch {
-    return ''
-  }
 }
 
 // Fyller i det som saknas i äldre data (localStorage, backup eller synk):
