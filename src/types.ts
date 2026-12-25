@@ -65,6 +65,7 @@ export type Settings = {
   recentlyClosed: boolean // nyligen stängda flikar under rutorna
   note: boolean // snabbanteckning uppe till höger
   weather: boolean // väderwidgeten nere till höger
+  weatherLayer: boolean // regn, snö, åska och dimma ovanpå temat
   weatherGeo: boolean // använd webbläsarens position för vädret
 }
 

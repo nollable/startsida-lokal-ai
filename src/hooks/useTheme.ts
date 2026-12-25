@@ -1,12 +1,15 @@
 import { useEffect, useRef } from 'react'
-import { THEMES } from '../data/themes'
+import { IMAGE_THEME, THEMES } from '../data/themes'
 import { useLocalStorage } from './useLocalStorage'
 
 // Valt tema. Byts med en mjuk övertoning.
-export function useTheme() {
+// hasImage: finns det en egen bild på den här datorn? Temat synkas men inte bilden,
+// så utan bild visas standardtemat. Valet ligger kvar och gäller när en bild läggs till.
+export function useTheme(hasImage: boolean) {
   const [current, setTheme] = useLocalStorage('selected-theme', 'default', { sync: true })
 
-  const active = THEMES.find(t => t.id === current) ?? THEMES[0]
+  const usable = current !== IMAGE_THEME || hasImage
+  const active = (usable && THEMES.find(t => t.id === current)) || THEMES[0]
   const shown = active.id
 
   const isFirst = useRef(true)

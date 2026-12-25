@@ -19,6 +19,10 @@ type Splash = { x: number; y: number; t: number; size: number }
 
 export type Precipitation = { rain: Particle[]; snow: Particle[]; splashes: Splash[]; flake: HTMLCanvasElement; primed: boolean }
 
+// Var marken ligger, som andel av höjden, för ett x mellan 0 och 1.
+// Utan egen mark används kullarna i vädertemat
+export type Ground = { rain: (x: number) => number; snow: (x: number) => number }
+
 const TAU = Math.PI * 2
 const MAX_RAIN = 420
 const MAX_SNOW = 260
@@ -105,6 +109,7 @@ export function drawPrecipitation(
   night: number,
   dt: number,
   wind: number,
+  ground: Ground = { rain: (x) => groundAt(x, cover), snow: (x) => groundAt(x, cover) },
 ): void {
   const area = Math.max(0.4, Math.min(1, (w * h) / 2_000_000))
   const prefill = !set.primed
@@ -121,9 +126,9 @@ export function drawPrecipitation(
     p.y += vy * dt
     p.x = wrapX(p.x + vy * slant * dt, w)
     // Droppen slår i marken en bit ner på kullen, olika långt beroende på djup
-    const ground = Math.min(h, groundAt(p.x / w, cover) * h + p.depth * h * 0.06)
-    if (p.y > ground) {
-      if (Math.random() < 0.55) set.splashes.push({ x: p.x, y: ground, t: 0, size: 3 + p.depth * 5 })
+    const floor = Math.min(h, ground.rain(p.x / w) * h + p.depth * h * 0.06)
+    if (p.y > floor) {
+      if (Math.random() < 0.55) set.splashes.push({ x: p.x, y: floor, t: 0, size: 3 + p.depth * 5 })
       p.y = -rand(0, h * 0.2)
       p.x = rand(-MARGIN - slant * h * 0.5, w + MARGIN)
     }
@@ -168,7 +173,7 @@ export function drawPrecipitation(
     p.phase += dt * (0.7 + p.depth * 0.8)
     p.y += (26 + p.depth * 62) * (1 + wind * 0.4) * dt
     p.x = wrapX(p.x + wind * (90 + p.depth * 260) * dt, w)
-    if (p.y > (groundAt(p.x / w, cover) + p.depth * 0.06) * h) {
+    if (p.y > (ground.snow(p.x / w) + p.depth * 0.06) * h) {
       p.y = -rand(10, 60)
       p.x = rand(-MARGIN, w + MARGIN)
     }

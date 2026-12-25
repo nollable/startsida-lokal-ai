@@ -12,7 +12,10 @@ import {
   type WeatherScene,
 } from './lib/weatherScene'
 import { useWeather } from './hooks/useWeather'
+import { BackgroundDrop } from './components/BackgroundDrop'
+import { ImageBackground } from './components/ImageBackground'
 import { WeatherBackground } from './components/WeatherBackground'
+import { WeatherLayer } from './components/WeatherLayer'
 import { WeatherDebug } from './components/WeatherDebug'
 import { Clock } from './components/Clock'
 import { ConfirmDialog } from './components/ConfirmDialog'
@@ -27,6 +30,8 @@ import { TileDialog } from './components/TileDialog'
 import { WeatherWidget } from './components/WeatherWidget'
 import { useRecentlyClosed } from './hooks/useRecentlyClosed'
 import { useSettings } from './hooks/useSettings'
+import { useBackground, useBackgroundUrl } from './hooks/useBackground'
+import { IMAGE_THEME } from './data/themes'
 import { useTheme } from './hooks/useTheme'
 import { useTileIcons } from './hooks/useTileIcons'
 import { useTiles } from './hooks/useTiles'
@@ -40,7 +45,11 @@ export default function App() {
   const { tiles, add, update, remove, reorder, toggleFavorite, moveToCategory } =
     useTiles()
   const { icons, setIcon } = useTileIcons()
-  const { active, setTheme } = useTheme()
+  const { background, setImage, update: updateBackground, remove: removeBackground } =
+    useBackground()
+  const { active, setTheme } = useTheme(background !== null)
+  const imageTheme = active.id === IMAGE_THEME ? background : null
+  const imageUrl = useBackgroundUrl(imageTheme?.version ?? null, removeBackground)
   const { settings, update: updateSettings } = useSettings()
   const recent = useRecentlyClosed(settings.recentlyClosed)
   // null = stängd, 'new' = lägg till, en Tile = ändra den
@@ -52,12 +61,14 @@ export default function App() {
   // Rensa gamla dagar ur statistiken när sidan öppnas
   useEffect(pruneLog, [])
 
-  // Vädret hämtas när widgeten, vädertemat ELLER väderstyrda rutor används
+  // Vädret hämtas när något som visar väder används
   const weatherTheme = active.id === 'theme-weather'
   const weatherTiles = settings.tileStyle === 'weather'
+  // Vädertemat ritar redan allt väder själv
+  const weatherLayer = settings.weatherLayer && !weatherTheme
   const weather = useWeather(
     settings.weatherGeo,
-    settings.weather || weatherTheme || weatherTiles
+    settings.weather || weatherTheme || weatherTiles || weatherLayer
   )
   // Egna värden från felsökningspanelen, används i stället för SMHI tills "Återställ"
   const [override, setOverride] = useState<WeatherScene | null>(null)
@@ -76,6 +87,11 @@ export default function App() {
     return { ...CLEAR_SCENE, dayTime, night: nightFromDayTime(dayTime) }
   }, [result, now, place.lat, place.lon])
   const scene = override ?? baseScene
+  // Temat Snöfall har egen snö, två lager blir för mycket
+  const layerScene = useMemo(
+    () => (active.id === 'theme-snow' ? { ...scene, snow: 0 } : scene),
+    [scene, active.id]
+  )
 
   // Språket: useTranslation ritar om alla texter när det byts
   useEffect(() => {
@@ -150,6 +166,12 @@ export default function App() {
   const askRemove = (id: string) =>
     setRemoving(tiles.find(tile => tile.id === id) ?? null)
 
+  // En ny bild visas direkt
+  async function changeImage(file: File) {
+    await setImage(file)
+    setTheme(IMAGE_THEME)
+  }
+
   function handleSave(
     name: string,
     url: string,
@@ -173,9 +195,20 @@ export default function App() {
         settings={settings}
         updateSettings={updateSettings}
         onOpenStats={() => setShowStats(true)}
+        background={background}
+        backgroundUrl={imageUrl}
+        updateBackground={updateBackground}
+        onImage={changeImage}
+        onRemoveImage={() => {
+          setTheme('default')
+          removeBackground()
+        }}
       />
+      <BackgroundDrop onFile={changeImage} />
+      {imageTheme && <ImageBackground background={imageTheme} url={imageUrl} />}
       {weatherTheme && <WeatherBackground scene={scene} date={previewDate ?? now} />}
-      {(weatherTheme || weatherTiles) && (
+      {weatherLayer && <WeatherLayer scene={layerScene} />}
+      {(weatherTheme || weatherTiles || weatherLayer) && (
         <WeatherDebug
           scene={scene}
           override={override}

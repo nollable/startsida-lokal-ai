@@ -65,10 +65,12 @@ Det här är startsidan jag har i webbläsaren varje dag. Den körs som ett till
 | Nyligen stängda | De senast stängda flikarna, klicka för att öppna igen |
 | Snabbanteckning | En liten anteckning uppe till höger som sparas av sig själv |
 | Teman | 13 teman, från Grafit och Synthwave till det animerade Väder |
+| Egen bild | Välj en bild i temamenyn eller släpp den på sidan. Färgerna plockas ur bilden, och mörkhet, oskärpa, accentfärg och fokuspunkt går att justera |
+| Väder ovanpå temat | Regn, snö, åska och dimma från SMHI över valfritt tema eller egen bild. Slås på i inställningarna |
 | Knappstilar | Standard, Väderstyrd, Tangenter, Neon och Klistermärken. I Väderstyrd lägger sig snön på rutorna, och den rasar när du drar musen över |
 | Språk | Svenska eller engelska, byts direkt i inställningarna |
-| Backup | Exportera och importera rutor, ikoner, tema, inställningar och anteckning som en JSON-fil |
-| Synk | Valfri synk mellan dina datorer via webbläsarens egen synk. Egna ikoner följer inte med, men finns i backupen |
+| Backup | Exportera och importera rutor, ikoner, tema, inställningar och anteckning som en JSON-fil. Bakgrundsbilden är valfri |
+| Synk | Valfri synk mellan dina datorer via webbläsarens egen synk. Egna ikoner och bakgrundsbilden följer inte med, men kan sparas i backupen |
 
 Det mesta går att slå av och på i menyn uppe till höger.
 
@@ -80,7 +82,7 @@ Det mesta går att slå av och på i menyn uppe till höger.
 | `1` till `9` | Öppnar ruta 1 till 9 i mitten |
 | `Shift` + siffra | Öppnar rutan i en ny flik |
 | `Escape` | Rensar sökningen eller stänger panelen |
-| `Alt` + `Shift` + `D` | Förhandsvisning av väder, tid och datum (i vädertemat eller med väderstyrda rutor) |
+| `Alt` + `Shift` + `D` | Förhandsvisning av väder, tid och datum (i vädertemat, med väderstyrda rutor eller med väder ovanpå temat) |
 
 <p align="right"><a href="#readme-top">Till toppen ↑</a></p>
 
@@ -143,7 +145,7 @@ export const WEATHER_LOCATION = { name: 'Solna', lat: 59.36, lon: 18.0 }
 
 ## Data och integritet
 
-Rutor, inställningar, anteckning och statistik sparas i webbläsarens `localStorage`. Statistiken lämnar aldrig datorn och är varken med i synken eller backupen. Det här hämtas utifrån:
+Rutor, inställningar, anteckning och statistik sparas i webbläsarens `localStorage`, och en egen bakgrundsbild i `IndexedDB`. Statistiken lämnar aldrig datorn och är varken med i synken eller backupen. Det här hämtas utifrån:
 
 | Tjänst | Används till | Får veta |
 |---|---|---|

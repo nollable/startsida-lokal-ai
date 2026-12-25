@@ -12,6 +12,7 @@ const DEFAULT_SETTINGS: Settings = {
   recentlyClosed: true,
   note: true,
   weather: true,
+  weatherLayer: false,
   weatherGeo: true,
 }
 

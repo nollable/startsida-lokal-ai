@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { useTranslation } from 'react-i18next'
-import { THEMES } from '../data/themes'
+import { IMAGE_THEME, THEMES } from '../data/themes'
 import { TILE_STYLES } from '../data/tileStyles'
 import { LANGUAGES } from '../i18n'
+import type { Background } from '../lib/background'
 import { exportBackup, importBackup } from '../lib/backup'
 import {
   disableSync,
@@ -13,6 +14,7 @@ import {
   syncAvailable,
 } from '../lib/sync'
 import type { Settings, Theme } from '../types'
+import { BackgroundSettings } from './BackgroundSettings'
 import { ConfirmDialog } from './ConfirmDialog'
 import { Toggle } from './Toggle'
 
@@ -30,6 +32,11 @@ type Props = {
   settings: Settings
   updateSettings: (changes: Partial<Settings>) => void
   onOpenStats: () => void
+  background: Background | null // den egna bilden, om det finns en
+  backgroundUrl: string | undefined
+  updateBackground: (changes: Partial<Background>) => void
+  onImage: (file: File) => Promise<void>
+  onRemoveImage: () => void
 }
 
 export function SettingsMenu({
@@ -38,6 +45,11 @@ export function SettingsMenu({
   settings,
   updateSettings,
   onOpenStats,
+  background,
+  backgroundUrl,
+  updateBackground,
+  onImage,
+  onRemoveImage,
 }: Props) {
   const { t } = useTranslation()
   const [open, setOpen] = useState(false)
@@ -46,6 +58,8 @@ export function SettingsMenu({
   const [syncOn, setSyncOn] = useState(isSyncEnabled)
   const [message, setMessage] = useState<string | null>(null)
   const fileRef = useRef<HTMLInputElement>(null)
+  const imageRef = useRef<HTMLInputElement>(null)
+  const [withImage, setWithImage] = useState(false) // ta med bilden i backupen
   const canSync = syncAvailable()
   const syncError = useSyncExternalStore(subscribeSyncError, getSyncError)
 
@@ -81,6 +95,24 @@ export function SettingsMenu({
       }
     } catch (e) {
       setMessage(e instanceof Error ? e.message : t('error.syncFailed'))
+    }
+  }
+
+  async function handleImage(file: File) {
+    setMessage(null)
+    try {
+      await onImage(file)
+    } catch (e) {
+      setMessage(e instanceof Error ? e.message : t('error.imageUnreadable'))
+    }
+  }
+
+  async function handleExport() {
+    setMessage(null)
+    try {
+      await exportBackup(withImage && background !== null)
+    } catch (e) {
+      setMessage(e instanceof Error ? e.message : t('error.exportFailed'))
     }
   }
 
@@ -184,19 +216,53 @@ export function SettingsMenu({
                 className={
                   theme.id === activeTheme.id ? 'theme-option is-active' : 'theme-option'
                 }
-                onClick={() => setTheme(theme.id)}
+                onClick={() => {
+                  // Utan bild finns inget att visa än, så låt användaren välja en
+                  if (theme.id === IMAGE_THEME && !background) imageRef.current?.click()
+                  else setTheme(theme.id)
+                }}
               >
-                <span
-                  className="theme-swatch"
-                  style={{
-                    background: `radial-gradient(circle at 30% 30%, ${theme.accent} 0%, ${theme.bg} 75%)`,
-                  }}
-                />
+                {theme.id === IMAGE_THEME && !background ? (
+                  <span className="theme-swatch is-empty">
+                    <i className="fa-solid fa-plus" aria-hidden="true"></i>
+                  </span>
+                ) : (
+                  <span
+                    className="theme-swatch"
+                    style={{
+                      background:
+                        theme.id === IMAGE_THEME && background
+                          ? `url("${background.thumb}") center / cover`
+                          : `radial-gradient(circle at 30% 30%, ${theme.accent} 0%, ${theme.bg} 75%)`,
+                    }}
+                  />
+                )}
                 <span>{t(`theme.${theme.id}`)}</span>
               </button>
             ))}
           </div>
+          <input
+            ref={imageRef}
+            type="file"
+            accept="image/jpeg,image/png,image/webp,image/avif"
+            hidden
+            onChange={e => {
+              const file = e.target.files?.[0]
+              if (file) void handleImage(file)
+              e.target.value = '' // så att samma fil kan väljas igen
+            }}
+          />
         </section>
+
+        {activeTheme.id === IMAGE_THEME && background && (
+          <BackgroundSettings
+            background={background}
+            url={backgroundUrl}
+            onChange={updateBackground}
+            onPickFile={() => imageRef.current?.click()}
+            onRemove={onRemoveImage}
+          />
+        )}
 
         <section>
           <h3>{t('settings.tileStyle')}</h3>
@@ -228,6 +294,19 @@ export function SettingsMenu({
             checked={settings.glow}
             onChange={glow => updateSettings({ glow })}
           />
+          <Toggle
+            label={t('settings.weatherLayer')}
+            checked={settings.weatherLayer}
+            disabled={activeTheme.id === 'theme-weather'}
+            onChange={weatherLayer => updateSettings({ weatherLayer })}
+          />
+          {activeTheme.id === 'theme-weather' ? (
+            <p className="settings-hint">{t('settings.weatherLayerInTheme')}</p>
+          ) : (
+            settings.weatherLayer && (
+              <p className="settings-hint">{t('settings.weatherLayerHint')}</p>
+            )
+          )}
           <Toggle
             label={t('settings.greeting')}
             checked={settings.greeting}
@@ -298,8 +377,15 @@ export function SettingsMenu({
         <section>
           <h3>{t('settings.backup')}</h3>
           <p className="settings-hint">{t('settings.backupHint')}</p>
+          {background && (
+            <Toggle
+              label={t('settings.backupImage')}
+              checked={withImage}
+              onChange={setWithImage}
+            />
+          )}
           <div className="settings-actions">
-            <button type="button" onClick={exportBackup}>
+            <button type="button" onClick={() => void handleExport()}>
               <i className="fa-solid fa-download"></i> {t('settings.export')}
             </button>
             <button type="button" onClick={() => fileRef.current?.click()}>

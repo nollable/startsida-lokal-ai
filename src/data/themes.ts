@@ -1,5 +1,8 @@
 import type { Theme } from '../types'
 
+// Temat med en egen bild som bakgrund. Går bara att visa när det finns en bild
+export const IMAGE_THEME = 'theme-image'
+
 // Nytt tema: lägg till en .theme-xxx i style.css och en rad här,
 // och namnet under "theme" i i18n/locales/sv.json och en.json
 export const THEMES: Theme[] = [
@@ -16,4 +19,6 @@ export const THEMES: Theme[] = [
   { id: 'theme-snow', bg: '#1d3f73', accent: '#b5e3ff' },
   { id: 'theme-reef', bg: '#04566b', accent: '#ff7d8f' },
   { id: 'theme-weather', bg: '#0f1b30', accent: '#7cc4ff' },
+  // Färgerna kommer från bilden, se hooks/useBackground.ts
+  { id: IMAGE_THEME, bg: '#10131a', accent: '#6cb6ff' },
 ]
